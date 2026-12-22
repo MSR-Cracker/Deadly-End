@@ -138,49 +138,49 @@ const I18N = {
     world:"WORLD {n}", world1:"THE PITS", world2:"THE SPIKES", world3:"THE END", cleared:"{n}/10 cleared", totalDeaths:"total deaths", deathsLabel:"DEATHS", current:"YOU ARE HERE", nextWorld:"NEXT WORLD", prevWorld:"PREV WORLD", volume:"Volume", muteDesc:"Mute all audio output",
     master:"Master", music:"Music", sfx:"Effects", muteAll:"Mute all", language:"Language",
     resetProgress:"Reset progress", resetSure:"Sure? Tap again", restart:"restart", pause:"PAUSED", resume:"RESUME", reviveHint:"press anywhere to come back to life", rotate:"rotate your phone for a bigger view",
-    modeBadge:"MODE 1 COMPLETE", modeName:"Volcanic Lava", modeLabel:"MODE 1 · VOLCANIC LAVA", endTitle:"VOLCANIC LAVA COMPLETE!", endSub:"That was the first mode.", endLevels:"LEVELS", endDeaths:"DEATHS", endTime:"PLAY TIME", endNextMode:"NEXT MODE", endNextSoon:"Coming soon. Rest while you can.", replayFinal:"REPLAY LEVEL 30", skipHint:"press anywhere to skip", fineNext:"FINE. NEXT.", what:"WHAT?!",
+    installApp:"INSTALL APP", installHint:"Install it and the browser bar disappears for good.", installIos:"Tap Share, then Add to Home Screen — no browser bar.", modeBadge:"MODE 1 COMPLETE", modeName:"Volcanic Lava", modeLabel:"MODE 1 · VOLCANIC LAVA", endTitle:"VOLCANIC LAVA COMPLETE!", endSub:"That was the first mode.", endLevels:"LEVELS", endDeaths:"DEATHS", endTime:"PLAY TIME", endNextMode:"NEXT MODE", endNextSoon:"Coming soon. Rest while you can.", replayFinal:"REPLAY LEVEL 30", skipHint:"press anywhere to skip", fineNext:"FINE. NEXT.", what:"WHAT?!",
     death:["OUCH.","LOL.","SKILL ISSUE.","SO CLOSE.","AGAIN?","PERFECTLY PLANNED.","YOU FELL FOR IT.","THE DEVIL LAUGHS.","CLASSIC.","WHO PUT THAT THERE?","OOPS.","TRY WALKING SLOWER.","THAT ONE'S ON YOU.","HE-HE.","NICE ONE."], },
   ar: { subtitle:"كل مرحلة هتضحك عليك وتوقعك.", play:"العب", map:"الخريطة", settings:"الإعدادات", back:"ارجع", backToMenu:"ارجع للقائمة",
     world:"العالم {n}", world1:"الحُفر", world2:"الشوك", world3:"النهاية", cleared:"خلّصت {n} من 10", totalDeaths:"كل مرات الموت", deathsLabel:"مرات الموت", current:"إنت هنا", nextWorld:"العالم اللي بعده", prevWorld:"العالم اللي قبله", volume:"الصوت", muteDesc:"اقفل الصوت كله",
     master:"الصوت كله", music:"الموسيقى", sfx:"المؤثرات", muteAll:"كتم الصوت", language:"اللغة",
     resetProgress:"امسح تقدّمي", resetSure:"متأكد؟ دوس تاني", restart:"من الأول", pause:"وقفنا شوية", resume:"كمّل لعب", reviveHint:"دوس في أي حتة عشان ترجع تعيش", rotate:"لف موبايلك عشان تشوف أحسن",
-    modeBadge:"خلّصت أول مود", modeName:"الحمم البركانية", modeLabel:"المود الأول · الحمم البركانية", endTitle:"خلّصت مود الحمم البركانية!", endSub:"ده كان أول مود في اللعبة.", endLevels:"المراحل", endDeaths:"مرات الموت", endTime:"وقت اللعب", endNextMode:"المود اللي جاي", endNextSoon:"قريبًا... ارتاح على ما ييجي.", replayFinal:"عيد المرحلة 30", skipHint:"دوس في أي حتة عشان تعدّي", fineNext:"ماشي... اللي بعده", what:"إيه ده؟!",
+    installApp:"ثبّت اللعبة", installHint:"ثبّتها وشريط المتصفح هيختفي على طول.", installIos:"دوس مشاركة وبعدين إضافة للشاشة الرئيسية — من غير شريط متصفح.", modeBadge:"خلّصت أول مود", modeName:"الحمم البركانية", modeLabel:"المود الأول · الحمم البركانية", endTitle:"خلّصت مود الحمم البركانية!", endSub:"ده كان أول مود في اللعبة.", endLevels:"المراحل", endDeaths:"مرات الموت", endTime:"وقت اللعب", endNextMode:"المود اللي جاي", endNextSoon:"قريبًا... ارتاح على ما ييجي.", replayFinal:"عيد المرحلة 30", skipHint:"دوس في أي حتة عشان تعدّي", fineNext:"ماشي... اللي بعده", what:"إيه ده؟!",
     death:["آييي.","هههه، وقعت.","دي مش غلطة اللعبة.","كنت قريب أوي.","تاني؟ بجد؟","كل حاجة كانت مترتبة.","أكلت الطُعم.","الشيطان ميت ضحك.","حركة كلاسيكية.","مين حط دي هنا؟","أووبس.","امشِ على مهلك شوية.","دي عليك إنت.","هي هي هي.","حلوة... بس مت."], },
   de: { subtitle:"jedes Level lügt dich an.", play:"SPIELEN", map:"KARTE", settings:"EINSTELLUNGEN", back:"ZURÜCK", backToMenu:"ZUM MENÜ",
     world:"WELT {n}", world1:"DIE GRUBEN", world2:"DIE STACHELN", world3:"DAS ENDE", cleared:"{n}/10 geschafft", totalDeaths:"Tode gesamt", deathsLabel:"TODE", current:"DU BIST HIER", nextWorld:"NÄCHSTE WELT", prevWorld:"VORIGE WELT", volume:"Lautstärke", muteDesc:"Gesamten Ton stummschalten",
     master:"Gesamt", music:"Musik", sfx:"Effekte", muteAll:"Alles stumm", language:"Sprache",
     resetProgress:"Fortschritt löschen", resetSure:"Sicher? Nochmal tippen", restart:"Neustart", pause:"PAUSE", resume:"WEITER", reviveHint:"Tippe irgendwo, um wieder ins Leben zu kommen", rotate:"Drehe dein Handy für mehr Sicht",
-    modeBadge:"MODUS 1 GESCHAFFT", modeName:"Vulkanlava", modeLabel:"MODUS 1 · VULKANLAVA", endTitle:"VULKANLAVA GESCHAFFT!", endSub:"Das war der erste Modus.", endLevels:"LEVEL", endDeaths:"TODE", endTime:"SPIELZEIT", endNextMode:"NÄCHSTER MODUS", endNextSoon:"Kommt bald. Ruh dich aus, solange du kannst.", replayFinal:"LEVEL 30 NOCHMAL", skipHint:"Tippe irgendwo zum Überspringen", fineNext:"GUT. WEITER.", what:"WAS?!",
+    installApp:"APP INSTALLIEREN", installHint:"Installiere sie und die Browserleiste verschwindet für immer.", installIos:"Tippe auf Teilen, dann Zum Home-Bildschirm — ohne Browserleiste.", modeBadge:"MODUS 1 GESCHAFFT", modeName:"Vulkanlava", modeLabel:"MODUS 1 · VULKANLAVA", endTitle:"VULKANLAVA GESCHAFFT!", endSub:"Das war der erste Modus.", endLevels:"LEVEL", endDeaths:"TODE", endTime:"SPIELZEIT", endNextMode:"NÄCHSTER MODUS", endNextSoon:"Kommt bald. Ruh dich aus, solange du kannst.", replayFinal:"LEVEL 30 NOCHMAL", skipHint:"Tippe irgendwo zum Überspringen", fineNext:"GUT. WEITER.", what:"WAS?!",
     death:["AUTSCH.","LOL.","SKILL-PROBLEM.","SO KNAPP.","SCHON WIEDER?","PERFEKT GEPLANT.","REINGEFALLEN.","DER TEUFEL LACHT.","KLASSIKER.","WER WAR DAS?","UPS.","GEH LANGSAMER.","DEINE SCHULD.","HE-HE.","NETT."], },
   es: { subtitle:"cada nivel te está mintiendo.", play:"JUGAR", map:"MAPA", settings:"AJUSTES", back:"ATRÁS", backToMenu:"AL MENÚ",
     world:"MUNDO {n}", world1:"LOS POZOS", world2:"LOS PINCHOS", world3:"EL FIN", cleared:"{n}/10 completados", totalDeaths:"muertes totales", deathsLabel:"MUERTES", current:"ESTÁS AQUÍ", nextWorld:"SIGUIENTE MUNDO", prevWorld:"MUNDO ANTERIOR", volume:"Volumen", muteDesc:"Silenciar todo el audio",
     master:"General", music:"Música", sfx:"Efectos", muteAll:"Silenciar todo", language:"Idioma",
     resetProgress:"Borrar progreso", resetSure:"¿Seguro? Toca otra vez", restart:"REINICIAR", pause:"PAUSA", resume:"SEGUIR", reviveHint:"pulsa en cualquier parte para volver a la vida", rotate:"gira tu teléfono para ver mejor",
-    modeBadge:"MODO 1 COMPLETADO", modeName:"Lava Volcánica", modeLabel:"MODO 1 · LAVA VOLCÁNICA", endTitle:"¡LAVA VOLCÁNICA COMPLETADA!", endSub:"Ese fue el primer modo.", endLevels:"NIVELES", endDeaths:"MUERTES", endTime:"TIEMPO DE JUEGO", endNextMode:"SIGUIENTE MODO", endNextSoon:"Muy pronto. Descansa mientras puedas.", replayFinal:"REPETIR NIVEL 30", skipHint:"pulsa en cualquier parte para saltar", fineNext:"BIEN. SIGUIENTE.", what:"¿¡QUÉ?!",
+    installApp:"INSTALAR APP", installHint:"Instálala y la barra del navegador desaparece para siempre.", installIos:"Toca Compartir y luego Añadir a pantalla de inicio, sin barra.", modeBadge:"MODO 1 COMPLETADO", modeName:"Lava Volcánica", modeLabel:"MODO 1 · LAVA VOLCÁNICA", endTitle:"¡LAVA VOLCÁNICA COMPLETADA!", endSub:"Ese fue el primer modo.", endLevels:"NIVELES", endDeaths:"MUERTES", endTime:"TIEMPO DE JUEGO", endNextMode:"SIGUIENTE MODO", endNextSoon:"Muy pronto. Descansa mientras puedas.", replayFinal:"REPETIR NIVEL 30", skipHint:"pulsa en cualquier parte para saltar", fineNext:"BIEN. SIGUIENTE.", what:"¿¡QUÉ?!",
     death:["AY.","JAJA.","FALTA DE HABILIDAD.","CASI.","¿OTRA VEZ?","PERFECTAMENTE PLANEADO.","CAÍSTE.","EL DIABLO SE RÍE.","CLÁSICO.","¿QUIÉN PUSO ESO?","UPS.","CAMINA MÁS DESPACIO.","ESA ES TUYA.","JE-JE.","BUENA."], },
   ru: { subtitle:"каждый уровень тебе врёт.", play:"ИГРАТЬ", map:"КАРТА", settings:"НАСТРОЙКИ", back:"НАЗАД", backToMenu:"В МЕНЮ",
     world:"МИР {n}", world1:"ЯМЫ", world2:"ШИПЫ", world3:"КОНЕЦ", cleared:"пройдено {n}/10", totalDeaths:"всего смертей", deathsLabel:"СМЕРТЕЙ", current:"ТЫ ЗДЕСЬ", nextWorld:"СЛЕДУЮЩИЙ МИР", prevWorld:"ПРЕДЫДУЩИЙ МИР", volume:"Громкость", muteDesc:"Выключить весь звук",
     master:"Общая", music:"Музыка", sfx:"Эффекты", muteAll:"Выключить звук", language:"Язык",
     resetProgress:"Сбросить прогресс", resetSure:"Уверен? Нажми ещё раз", restart:"заново", pause:"ПАУЗА", resume:"ПРОДОЛЖИТЬ", reviveHint:"нажми в любом месте, чтобы вернуться к жизни", rotate:"поверни телефон для большего обзора",
-    modeBadge:"РЕЖИМ 1 ПРОЙДЕН", modeName:"Вулканическая лава", modeLabel:"РЕЖИМ 1 · ВУЛКАНИЧЕСКАЯ ЛАВА", endTitle:"ВУЛКАНИЧЕСКАЯ ЛАВА ПРОЙДЕНА!", endSub:"Это был первый режим.", endLevels:"УРОВНИ", endDeaths:"СМЕРТЕЙ", endTime:"ВРЕМЯ ИГРЫ", endNextMode:"СЛЕДУЮЩИЙ РЕЖИМ", endNextSoon:"Скоро. Отдохни, пока можно.", replayFinal:"ЕЩЁ РАЗ УРОВЕНЬ 30", skipHint:"нажми в любом месте, чтобы пропустить", fineNext:"ЛАДНО. ДАЛЬШЕ.", what:"ЧТО?!",
+    installApp:"УСТАНОВИТЬ", installHint:"Установи игру — и панель браузера исчезнет навсегда.", installIos:"Нажми Поделиться, затем На экран Домой — без панели браузера.", modeBadge:"РЕЖИМ 1 ПРОЙДЕН", modeName:"Вулканическая лава", modeLabel:"РЕЖИМ 1 · ВУЛКАНИЧЕСКАЯ ЛАВА", endTitle:"ВУЛКАНИЧЕСКАЯ ЛАВА ПРОЙДЕНА!", endSub:"Это был первый режим.", endLevels:"УРОВНИ", endDeaths:"СМЕРТЕЙ", endTime:"ВРЕМЯ ИГРЫ", endNextMode:"СЛЕДУЮЩИЙ РЕЖИМ", endNextSoon:"Скоро. Отдохни, пока можно.", replayFinal:"ЕЩЁ РАЗ УРОВЕНЬ 30", skipHint:"нажми в любом месте, чтобы пропустить", fineNext:"ЛАДНО. ДАЛЬШЕ.", what:"ЧТО?!",
     death:["АЙ.","ХА.","ПРОБЛЕМА СКИЛЛА.","ТАК БЛИЗКО.","ОПЯТЬ?","ИДЕАЛЬНЫЙ ПЛАН.","ПОПАЛСЯ.","ДЬЯВОЛ СМЕЁТСЯ.","КЛАССИКА.","КТО ЭТО ПОСТАВИЛ?","УПС.","ИДИ МЕДЛЕННЕЕ.","ЭТО ТВОЯ ВИНА.","ХИ-ХИ.","НЕПЛОХО."], },
   id: { subtitle:"setiap level membohongimu.", play:"MAIN", map:"PETA", settings:"PENGATURAN", back:"KEMBALI", backToMenu:"KE MENU",
     world:"DUNIA {n}", world1:"LUBANG", world2:"DURI", world3:"AKHIR", cleared:"{n}/10 selesai", totalDeaths:"total kematian", deathsLabel:"KEMATIAN", current:"KAMU DI SINI", nextWorld:"DUNIA BERIKUTNYA", prevWorld:"DUNIA SEBELUMNYA", volume:"Volume", muteDesc:"Bisukan semua audio",
     master:"Utama", music:"Musik", sfx:"Efek", muteAll:"Bisukan semua", language:"Bahasa",
     resetProgress:"Reset progres", resetSure:"Yakin? Ketuk lagi", restart:"ULANGI", pause:"JEDA", resume:"LANJUT", reviveHint:"tekan di mana saja untuk hidup lagi", rotate:"putar ponselmu untuk tampilan lebih besar",
-    modeBadge:"MODE 1 SELESAI", modeName:"Lava Vulkanik", modeLabel:"MODE 1 · LAVA VULKANIK", endTitle:"LAVA VULKANIK SELESAI!", endSub:"Itu mode pertama.", endLevels:"LEVEL", endDeaths:"KEMATIAN", endTime:"WAKTU MAIN", endNextMode:"MODE BERIKUTNYA", endNextSoon:"Segera hadir. Istirahatlah selagi bisa.", replayFinal:"ULANGI LEVEL 30", skipHint:"tekan di mana saja untuk melewati", fineNext:"BAIK. LANJUT.", what:"APA?!",
+    installApp:"PASANG APLIKASI", installHint:"Pasang dan bilah browser hilang selamanya.", installIos:"Ketuk Bagikan, lalu Tambah ke Layar Utama — tanpa bilah browser.", modeBadge:"MODE 1 SELESAI", modeName:"Lava Vulkanik", modeLabel:"MODE 1 · LAVA VULKANIK", endTitle:"LAVA VULKANIK SELESAI!", endSub:"Itu mode pertama.", endLevels:"LEVEL", endDeaths:"KEMATIAN", endTime:"WAKTU MAIN", endNextMode:"MODE BERIKUTNYA", endNextSoon:"Segera hadir. Istirahatlah selagi bisa.", replayFinal:"ULANGI LEVEL 30", skipHint:"tekan di mana saja untuk melewati", fineNext:"BAIK. LANJUT.", what:"APA?!",
     death:["ADUH.","WKWK.","MASALAH SKILL.","NYARIS.","LAGI?","TERENCANA SEMPURNA.","KENA JEBAKAN.","IBLIS TERTAWA.","KLASIK.","SIAPA TARUH ITU?","UPS.","JALAN LEBIH PELAN.","ITU SALAHMU.","HE-HE.","BAGUS."], },
   zh: { subtitle:"每一关都在骗你。", play:"开始", map:"地图", settings:"设置", back:"返回", backToMenu:"返回菜单",
     world:"世界 {n}", world1:"陷阱坑", world2:"尖刺", world3:"终点", cleared:"已完成 {n}/10", totalDeaths:"总死亡次数", deathsLabel:"死亡", current:"你在这里", nextWorld:"下一世界", prevWorld:"上一世界", volume:"音量", muteDesc:"静音所有音频",
     master:"主音量", music:"音乐", sfx:"音效", muteAll:"全部静音", language:"语言",
     resetProgress:"重置进度", resetSure:"确定？再点一次", restart:"重开", pause:"暂停", resume:"继续", reviveHint:"点击任意位置复活", rotate:"旋转手机以获得更大画面",
-    modeBadge:"模式 1 已完成", modeName:"火山熔岩", modeLabel:"模式 1 · 火山熔岩", endTitle:"火山熔岩完成！", endSub:"这是第一个模式。", endLevels:"关卡", endDeaths:"死亡次数", endTime:"游戏时间", endNextMode:"下一个模式", endNextSoon:"即将推出。趁现在好好休息。", replayFinal:"重玩第 30 关", skipHint:"点击任意位置跳过", fineNext:"好吧。下一关。", what:"什么？！",
+    installApp:"安装应用", installHint:"安装后浏览器地址栏将永久消失。", installIos:"点击分享，然后添加到主屏幕——没有地址栏。", modeBadge:"模式 1 已完成", modeName:"火山熔岩", modeLabel:"模式 1 · 火山熔岩", endTitle:"火山熔岩完成！", endSub:"这是第一个模式。", endLevels:"关卡", endDeaths:"死亡次数", endTime:"游戏时间", endNextMode:"下一个模式", endNextSoon:"即将推出。趁现在好好休息。", replayFinal:"重玩第 30 关", skipHint:"点击任意位置跳过", fineNext:"好吧。下一关。", what:"什么？！",
     death:["哎哟。","哈哈。","技术问题。","差一点。","又来？","计划完美。","上当了。","恶魔在笑。","经典。","谁放的？","哎呀。","走慢点。","这怪你。","嘿嘿。","不错。"], },
   tr: { subtitle:"her bölüm sana yalan söylüyor.", play:"OYNA", map:"HARİTA", settings:"AYARLAR", back:"GERİ", backToMenu:"MENÜYE DÖN",
     world:"DÜNYA {n}", world1:"ÇUKURLAR", world2:"DİKENLER", world3:"SON", cleared:"{n}/10 tamamlandı", totalDeaths:"toplam ölüm", deathsLabel:"ÖLÜM", current:"BURADASIN", nextWorld:"SONRAKİ DÜNYA", prevWorld:"ÖNCEKİ DÜNYA", volume:"Ses", muteDesc:"Tüm sesi kapat",
     master:"Ana Ses", music:"Müzik", sfx:"Efektler", muteAll:"Hepsini sessize al", language:"Dil",
     resetProgress:"İlerlemeyi sıfırla", resetSure:"Emin misin? Tekrar dokun", restart:"yeniden", pause:"DURAKLATILDI", resume:"DEVAM", reviveHint:"hayata dönmek için herhangi bir yere bas", rotate:"daha büyük görünüm için telefonunu çevir",
-    modeBadge:"MOD 1 TAMAMLANDI", modeName:"Volkanik Lav", modeLabel:"MOD 1 · VOLKANİK LAV", endTitle:"VOLKANİK LAV TAMAMLANDI!", endSub:"Bu ilk moddu.", endLevels:"BÖLÜMLER", endDeaths:"ÖLÜM", endTime:"OYUN SÜRESİ", endNextMode:"SONRAKİ MOD", endNextSoon:"Çok yakında. Fırsatın varken dinlen.", replayFinal:"30. BÖLÜMÜ TEKRARLA", skipHint:"geçmek için herhangi bir yere bas", fineNext:"PEKİ. SIRADAKİ.", what:"NE?!",
+    installApp:"UYGULAMAYI KUR", installHint:"Kur ve tarayıcı çubuğu sonsuza dek kaybolsun.", installIos:"Paylaş, sonra Ana Ekrana Ekle — tarayıcı çubuğu olmadan.", modeBadge:"MOD 1 TAMAMLANDI", modeName:"Volkanik Lav", modeLabel:"MOD 1 · VOLKANİK LAV", endTitle:"VOLKANİK LAV TAMAMLANDI!", endSub:"Bu ilk moddu.", endLevels:"BÖLÜMLER", endDeaths:"ÖLÜM", endTime:"OYUN SÜRESİ", endNextMode:"SONRAKİ MOD", endNextSoon:"Çok yakında. Fırsatın varken dinlen.", replayFinal:"30. BÖLÜMÜ TEKRARLA", skipHint:"geçmek için herhangi bir yere bas", fineNext:"PEKİ. SIRADAKİ.", what:"NE?!",
     death:["AH.","HAHA.","BECERİ SORUNU.","ÇOK YAKINDI.","YİNE Mİ?","MÜKEMMEL PLAN.","TUZAĞA DÜŞTÜN.","ŞEYTAN GÜLÜYOR.","KLASİK.","BUNU KİM KOYDU?","UPS.","DAHA YAVAŞ YÜRÜ.","BU SENİN HATAN.","HE-HE.","GÜZELDİ."], },
 };
 let curLang = "en";
@@ -211,6 +211,7 @@ function applyLang(code, save = true) {
     hn.textContent = code === "ar" ? (LEVEL_NAMES_AR[Game.levelIndex] || LEVELS[Game.levelIndex].name) : LEVELS[Game.levelIndex].name;
   if (typeof buildMap === "function" && !document.getElementById("map-screen").classList.contains("hidden")) buildMap(mapWorld);
   updateDeathHud();
+  if (typeof refreshInstallUI === "function") refreshInstallUI();
 }
 // First supported language in the device/browser preference list wins;
  // unsupported device language falls back to English. Auto-detected language
@@ -3446,18 +3447,68 @@ function setFsIcon() {
   const el = document.getElementById("ic-fs");
   if (el) el.innerHTML = document.fullscreenElement ? FS_ON : FS_OFF;
 }
-function toggleFullscreen() {
-  const d = document;
-  const el = d.documentElement;
-  try {
-    if (!d.fullscreenElement) {
-      (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen)?.call(el);
-    } else {
-      (d.exitFullscreen || d.webkitExitFullscreen || d.msExitFullscreen)?.call(d);
-    }
-  } catch {}
+// Hide the browser address bar on phones: fullscreen (needs a user tap —
+ // browsers refuse it on page load) + landscape lock where supported.
+ // Installed as a PWA (manifest display:fullscreen) there is no bar at all.
+const IS_STANDALONE = matchMedia("(display-mode: fullscreen)").matches
+  || matchMedia("(display-mode: standalone)").matches
+  || navigator.standalone === true;
+async function lockLandscape() {
+  try { await screen.orientation?.lock?.("landscape"); } catch {}
 }
-document.addEventListener("fullscreenchange", () => { setFsIcon(); fit(); });
+async function enterFullscreen() {
+  if (IS_STANDALONE || document.fullscreenElement) { lockLandscape(); return; }
+  const el = document.documentElement;
+  try {
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!req) return;
+    // navigationUI:"hide" asks Chrome to drop its bars; older engines that
+    // reject the options object fall back to a plain request.
+    try { await req.call(el, { navigationUI: "hide" }); }
+    catch { await req.call(el); }
+    lockLandscape();
+  } catch {}
+  queueFit();
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) { enterFullscreen(); return; }
+  try { (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen)?.call(document); } catch {}
+}
+document.addEventListener("fullscreenchange", () => {
+  setFsIcon();
+  if (!document.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} }
+  fit(); queueFit();
+});
+document.addEventListener("webkitfullscreenchange", () => { fit(); queueFit(); });
+// First tap anywhere on a touch device goes fullscreen (bar disappears);
+// exiting is fine — PLAY / starting a level re-enters.
+if (IS_TOUCH && !IS_STANDALONE) {
+  addEventListener("pointerdown", () => enterFullscreen(), { once: true, capture: true });
+}
+// PWA install: Android Chrome fires beforeinstallprompt; iOS gets a hint.
+let deferredInstall = null;
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function refreshInstallUI() {
+  try { refreshInstallUIInner(); } catch {} // boot may call before defs below init
+}
+function refreshInstallUIInner() {
+  const btn = document.getElementById("install-btn");
+  const hint = document.getElementById("install-hint");
+  if (!btn || !hint) return;
+  const show = !IS_STANDALONE && (!!deferredInstall || IS_IOS);
+  btn.classList.toggle("hidden", !show);
+  hint.classList.toggle("hidden", !show);
+  if (show && IS_IOS && !deferredInstall) hint.textContent = t("installIos");
+  else if (show) hint.textContent = t("installHint");
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; refreshInstallUI(); });
+addEventListener("appinstalled", () => { deferredInstall = null; refreshInstallUI(); });
+// Service worker: makes the game installable on Android Chrome (no bar
+// once installed) and playable offline. Network-first, so updates land.
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
 
 function wireTopbar() {
   const bt = null;
@@ -3616,7 +3667,7 @@ function hideScreens() {
 function startGame(i) {
   AudioFX.init();
   AudioFX.setMusicMode("game");
-  if (IS_TOUCH && !document.fullscreenElement) toggleFullscreen();
+  if (IS_TOUCH) enterFullscreen();
   hideScreens();
   hudEl.classList.remove("hidden");
   setTopbarVisible(false);
@@ -3742,7 +3793,16 @@ function showEnd() {
 }
 
 // PLAY opens the world map; pick a level door there to start
-document.getElementById("play-btn").addEventListener("click", showMap);
+document.getElementById("play-btn").addEventListener("click", () => { if (IS_TOUCH) enterFullscreen(); showMap(); });
+document.getElementById("install-btn")?.addEventListener("click", async () => {
+  AudioFX.init(); AudioFX.click();
+  if (deferredInstall) {
+    const promptEvent = deferredInstall; deferredInstall = null;
+    try { await promptEvent.prompt(); await promptEvent.userChoice; } catch {}
+    refreshInstallUI();
+  }
+  // iOS: no install API — the hint under the button explains Share > Add.
+});
 document.getElementById("settings-btn").addEventListener("click", () => showSettings("menu"));
 document.getElementById("end-menu-btn").addEventListener("click", () => { AudioFX.uiBack(); showMenu(); });
 document.getElementById("map-back").addEventListener("click", () => { AudioFX.uiBack(); showMenu(); });

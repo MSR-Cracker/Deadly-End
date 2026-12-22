@@ -2,8 +2,12 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, minimal-ui" />
 <meta name="theme-color" content="#0a0a0c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Deadly End" />
 <meta name="description" content="Deadly End. A troll platformer where every level lies to you." />
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
@@ -51,7 +55,9 @@
       <button id="play-btn"><span data-i18n="play">PLAY</span><span class="play-tri" aria-hidden="true">&#9654;</span></button>
       <div class="menu-row">
         <button id="settings-btn" class="menu-btn"><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.7 3.2 2.8-1.6 2.4 2.4-1.6 2.8L21.2 9.5v3.4l-3.2.7 1.6 2.8-2.4 2.4-2.8-1.6L13.7 22h-3.4l-.7-3.2-2.8 1.6-2.4-2.4 1.6-2.8L2.8 14.5V11.1l3.2-.7L4.4 7.6l2.4-2.4 2.8 1.6L10.3 2zm1.7 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg></span><span data-i18n="settings">SETTINGS</span></button>
+        <button id="install-btn" class="menu-btn hidden"><span aria-hidden="true">&#11015;</span><span data-i18n="installApp">INSTALL APP</span></button>
       </div>
+      <p id="install-hint" class="install-hint hidden" data-i18n="installHint">Install it and the browser bar disappears for good.</p>
     </div>
     <div class="menu-deaths-block">
       <img class="deaths-sprite" src="assets/ghost.webp" alt="" aria-hidden="true">
