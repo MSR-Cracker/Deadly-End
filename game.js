@@ -212,14 +212,28 @@ function applyLang(code, save = true) {
   if (typeof buildMap === "function" && !document.getElementById("map-screen").classList.contains("hidden")) buildMap(mapWorld);
   updateDeathHud();
 }
+// First supported language in the device/browser preference list wins;
+ // unsupported device language falls back to English. Auto-detected language
+ // is never saved — only a manual change in Settings writes de_lang, so a
+ // wrong first detection can never stick.
+function detectLang(candidates) {
+  for (const raw of candidates || []) {
+    if (!raw) continue;
+    let code = String(raw).trim().toLowerCase().split(/[-_]/)[0];
+    if (code === "in") code = "id"; // legacy Indonesian code
+    if (I18N[code]) return code;
+  }
+  return "en";
+}
 function initLang() {
   let saved = null;
   try { saved = localStorage.getItem("de_lang"); } catch {}
-  if (!saved || !I18N[saved]) {
-    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
-    saved = I18N[nav] ? nav : "en";
-  }
-  curLang = saved;
+  if (saved && I18N[saved]) { curLang = saved; return; }
+  const candidates = [];
+  try { candidates.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+  if (navigator.languages && navigator.languages.length) candidates.push(...navigator.languages);
+  else if (navigator.language) candidates.push(navigator.language);
+  curLang = detectLang(candidates);
 }
 
 // ---------------------------------------------------------------- audio
@@ -3916,7 +3930,7 @@ document.getElementById("reset-progress").addEventListener("click", (e) => {
 // ---------------------------------------------------------------- layout / overlays sizing
 let renderScale = 1;
 function fit() {
-  const vw = window.innerWidth;
+  const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
   const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
   const pad = IS_TOUCH ? 0 : 36;
   const scale = Math.min((vw - pad) / W, (vh - pad) / H);
@@ -3928,12 +3942,21 @@ function fit() {
   const bw = Math.max(W, Math.round(cw * dpr)), bh = Math.max(H, Math.round(ch * dpr));
   if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
   renderScale = bw / W;
-  for (const el of [menuEl, hudEl, endEl, mapEl, settingsEl, pauseEl]) {
-    el.style.width = cw + "px";
-    el.style.height = el === hudEl ? "auto" : ch + "px";
-    el.style.left = `calc(50% - ${cw / 2}px)`;
-    el.style.top = `calc(50% - ${ch / 2}px)`;
+  // Overlays are laid out at the fixed 960x540 design size and scaled as one
+  // unit with the canvas — same proportions on every screen, letterboxed,
+  // never cropped or overlapping (portrait phones included).
+  for (const el of [menuEl, endEl, mapEl, settingsEl, pauseEl]) {
+    el.style.width = W + "px";
+    el.style.height = H + "px";
+    el.style.left = "50%";
+    el.style.top = "50%";
+    el.style.transform = `translate(-50%, -50%) scale(${scale})`;
   }
+  hudEl.style.width = W + "px";
+  hudEl.style.left = "50%";
+  hudEl.style.top = `calc(50% - ${ch / 2}px)`;
+  hudEl.style.transform = `translateX(-50%) scale(${scale})`;
+  document.documentElement.style.setProperty("--stage-scale", scale);
   const rot = document.getElementById("rotate-hint");
   if (rot) rot.classList.toggle("show", IS_TOUCH && vw < vh);
 }
