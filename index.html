@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0c" />
+<meta name="description" content="Deadly End. A troll platformer where every level lies to you." />
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
+<title>DEADLY END</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="loading-screen" aria-label="Loading">
+  <div class="loading-inner">
+    <h1 class="loading-title"><span>DEADLY</span><span class="loading-end">END</span></h1>
+    <div class="loading-bar"><div class="loading-slot"><div id="loading-bar-fill"></div></div></div>
+    <div id="loading-pct">0%</div>
+  </div>
+</div>
+<div id="stage">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <button id="hud-back" class="hud-btn" aria-label="Back to map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5v15L6 12z" fill="currentColor"/><rect x="17.2" y="4.5" width="3" height="15" rx="1" fill="currentColor"/></svg></button>
+      <span id="hud-levelnum" class="pill">1</span>
+      <span id="hud-levelname">NOTHING TO SEE HERE</span>
+    </div>
+    <div class="hud-right">
+      <img class="hud-sprite" src="assets/ghost.webp" alt="" aria-hidden="true"><span id="hud-deaths">0</span>
+      <button id="hud-pause" class="hud-btn hud-pause-btn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.4" fill="currentColor"/></svg></button>
+      <button id="hud-restart" class="hud-btn" aria-label="Restart level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M3.6 3.8v6h6z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu">
+    <div class="menu-watermark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6c24 0 40 16 40 38 0 14-7 24-17 29v13H27V73C17 68 10 58 10 44 10 22 26 6 50 6z" fill="currentColor"/><ellipse cx="34" cy="46" rx="10" ry="13" fill="var(--wm-eye,#050506)"/><ellipse cx="66" cy="46" rx="10" ry="13" fill="var(--wm-eye,#050506)"/><path d="M50 58l-6 11h12z" fill="var(--wm-eye,#050506)"/><path d="M36 78v10M46 78v10M56 78v10M66 78v10" stroke="var(--wm-eye,#050506)" stroke-width="4"/></svg></div>
+    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+    <div class="menu-inner">
+      <img class="menu-sprite" src="assets/idle.webp" alt="" aria-hidden="true">
+      <h1 class="title"><span class="t-fable">DEADLY</span><span class="t-devil">END</span></h1>
+      <p class="subtitle"><span data-i18n="subtitle">every level is lying to you.</span></p>
+      <button id="play-btn"><span data-i18n="play">PLAY</span><span class="play-tri" aria-hidden="true">&#9654;</span></button>
+      <div class="menu-row">
+        <button id="settings-btn" class="menu-btn"><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.7 3.2 2.8-1.6 2.4 2.4-1.6 2.8L21.2 9.5v3.4l-3.2.7 1.6 2.8-2.4 2.4-2.8-1.6L13.7 22h-3.4l-.7-3.2-2.8 1.6-2.4-2.4 1.6-2.8L2.8 14.5V11.1l3.2-.7L4.4 7.6l2.4-2.4 2.8 1.6L10.3 2zm1.7 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg></span><span data-i18n="settings">SETTINGS</span></button>
+      </div>
+    </div>
+    <div class="menu-deaths-block">
+      <img class="deaths-sprite" src="assets/ghost.webp" alt="" aria-hidden="true">
+      <span class="deaths-meta"><span class="deaths-label" data-i18n="deathsLabel">DEATHS</span><span id="menu-deaths">0</span></span>
+    </div>
+    <div class="menu-version" aria-hidden="true">v1.0<br>&copy; DEADLY END</div>
+  </div>
+
+  <!-- WORLD MAP -->
+  <div id="map-screen" class="hidden" dir="ltr">
+    <div class="map-cave" aria-hidden="true"></div>
+    <div class="map-inner">
+     <div class="map-viewport" id="map-viewport">
+      <div class="map-bg-layer" id="map-bg-layer" aria-hidden="true"></div>
+      <div class="map-top">
+        <div class="map-banner">
+          <img class="banner-marker" src="assets/map-marker.webp" alt="" aria-hidden="true">
+          <span class="map-banner-text"><span class="map-banner-main"><span id="world-label">WORLD 1</span><span class="banner-dot">&middot;</span><span id="world-name">THE PITS</span></span><span class="map-mode-label" data-i18n="modeLabel">MODE 1 &middot; VOLCANIC LAVA</span></span>
+        </div>
+        <button id="map-back" class="map-home" aria-label="Back to menu"><img src="assets/idle.webp" alt="" aria-hidden="true"></button>
+      </div>
+      <div class="map-progress"><span id="map-cleared">0/10 cleared</span><span class="progress-track"><span id="map-progress-fill"></span></span></div>
+      <div id="map-area">
+        <svg id="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polyline id="map-path-todo" fill="none" />
+          <polyline id="map-path-done" fill="none" />
+        </svg>
+        <div id="map-nodes"></div>
+      </div>
+     </div>
+      <div class="map-footer">
+        <div class="map-footer-left">
+          <span class="map-deaths-pill"><img class="deaths-sprite small" src="assets/ghost.webp" alt="" aria-hidden="true"><span class="deaths-meta"><span id="map-deaths">0</span><span class="deaths-label" data-i18n="deathsLabel">DEATHS</span></span></span>
+          <button id="map-settings" class="round-ic" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.7 3.2 2.8-1.6 2.4 2.4-1.6 2.8L21.2 9.5v3.4l-3.2.7 1.6 2.8-2.4 2.4-2.8-1.6L13.7 22h-3.4l-.7-3.2-2.8 1.6-2.4-2.4 1.6-2.8L2.8 14.5V11.1l3.2-.7L4.4 7.6l2.4-2.4 2.8 1.6L10.3 2zm1.7 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="map-world-nav">
+          <button id="world-prev" class="world-nav-btn prev"><span class="wn-arrow">&#8249;</span><span data-i18n="prevWorld">PREV WORLD</span></button>
+          <button id="world-next" class="world-nav-btn next"><span data-i18n="nextWorld">NEXT WORLD</span><span class="wn-arrow">&#8250;</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settings-screen" class="hidden">
+    <div class="settings-inner">
+      <div class="settings-head">
+        <span class="settings-head-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/></g><circle cx="15" cy="7" r="2.2" fill="currentColor"/><circle cx="9" cy="12" r="2.2" fill="currentColor"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg></span>
+        <h2 class="settings-title" data-i18n="settings">SETTINGS</h2>
+      </div>
+      <div class="settings-cols">
+        <div class="settings-col">
+          <div class="set-label" data-i18n="volume">Volume</div>
+          <div class="vol-panel">
+          <div class="vol-row">
+            <div class="vol-head"><span class="vol-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="vol-name" data-i18n="master">Master</span><span class="vol-val" id="vol-master-val">80%</span></div>
+            <input type="range" id="vol-master" min="0" max="100" value="80" />
+          </div>
+          <div class="vol-row">
+            <div class="vol-head"><span class="vol-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/></svg></span><span class="vol-name" data-i18n="music">Music</span><span class="vol-val" id="vol-music-val">60%</span></div>
+            <input type="range" id="vol-music" min="0" max="100" value="60" />
+          </div>
+          <div class="vol-row">
+            <div class="vol-head"><span class="vol-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="vol-name" data-i18n="sfx">Effects</span><span class="vol-val" id="vol-sfx-val">90%</span></div>
+            <input type="range" id="vol-sfx" min="0" max="100" value="90" />
+          </div>
+          </div>
+          <div class="set-label" data-i18n="muteAll">Mute all</div>
+          <label class="mute-row">
+            <span data-i18n="muteDesc">Mute all audio output</span>
+            <input type="checkbox" id="mute-all" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="settings-col lang-col">
+          <div class="set-label"><span data-i18n="language">Language</span><span class="lang-count">8 / 8</span></div>
+          <div class="lang-dropdown" id="lang-dropdown">
+            <button type="button" id="lang-toggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list">
+              <span id="lang-current">English</span>
+              <span class="lang-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div id="lang-list" role="listbox" aria-label="Language" hidden></div>
+          </div>
+          <img class="settings-sprite" src="assets/idle.webp" alt="" aria-hidden="true">
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button id="reset-progress" class="menu-btn small danger"><span aria-hidden="true">&#8635;</span> <span data-i18n="resetProgress">Reset progress</span></button>
+        <button id="settings-back" class="menu-btn small back-btn"><span aria-hidden="true">&#8592;</span> <span data-i18n="back">BACK</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END SCREEN: shown after the giant-door cinematic (canvas behind) -->
+  <div id="end-screen" class="hidden">
+    <div class="end-panel">
+      <div class="end-mode-badge" data-i18n="modeBadge">MODE 1 COMPLETE</div>
+      <h1 class="end-title" data-i18n="endTitle">VOLCANIC LAVA COMPLETE!</h1>
+      <p class="end-sub" data-i18n="endSub">That was the first mode.</p>
+      <div class="end-stats-row">
+        <div class="end-stat"><span class="end-stat-value">30/30</span><span class="end-stat-label" data-i18n="endLevels">LEVELS</span></div>
+        <div class="end-stat"><span class="end-stat-value" id="end-deaths">0</span><span class="end-stat-label" data-i18n="endDeaths">DEATHS</span></div>
+        <div class="end-stat"><span class="end-stat-value" id="end-time">0:00</span><span class="end-stat-label" data-i18n="endTime">PLAY TIME</span></div>
+      </div>
+      <div class="end-next">
+        <img class="end-next-lock" src="assets/ui-lock.webp" alt="" aria-hidden="true">
+        <span class="end-next-text"><strong data-i18n="endNextMode">NEXT MODE</strong><span data-i18n="endNextSoon">Coming soon. Rest while you can.</span></span>
+      </div>
+      <div class="end-buttons">
+        <button id="end-map-btn" class="pause-btn"><span data-i18n="map">MAP</span></button>
+        <button id="end-replay-btn" class="pause-btn"><span data-i18n="replayFinal">REPLAY LEVEL 30</span></button>
+        <button id="end-menu-btn" data-i18n="backToMenu">BACK TO MENU</button>
+      </div>
+    </div>
+  </div>
+  <!-- PAUSE -->
+  <div id="pause-screen" class="hidden">
+    <div class="pause-inner">
+      <h2 class="pause-title" data-i18n="pause">PAUSED</h2>
+      <button id="pause-resume" class="pause-btn primary"><span data-i18n="resume">RESUME</span></button>
+      <button id="pause-restart" class="pause-btn"><span data-i18n="restart">restart</span></button>
+      <button id="pause-map" class="pause-btn"><span data-i18n="map">MAP</span></button>
+      <button id="pause-settings" class="pause-btn"><span data-i18n="settings">SETTINGS</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- TOUCH CONTROLS (mobile only) -->
+<div id="touch-controls" class="hidden">
+  <div class="tc-group tc-move">
+    <button id="tc-left" class="tc-btn" aria-label="Move left">
+      <svg viewBox="0 0 24 24" width="30" height="30"><path d="M15 5 L7 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="tc-right" class="tc-btn" aria-label="Move right">
+      <svg viewBox="0 0 24 24" width="30" height="30"><path d="M9 5 L17 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="tc-group tc-actions">
+    <button id="tc-restart" class="tc-btn tc-small" aria-label="Restart level">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12 a8 8 0 1 1 2.4 5.7 M4 12 V6 M4 12 H10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="tc-jump" class="tc-btn tc-jump" aria-label="Jump">
+      <svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 15 L12 7 L19 15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- portrait rotate hint -->
+<div id="rotate-hint">&#8635; <span data-i18n="rotate">rotate your phone for a bigger view</span></div>
+
+<script src="game.js"></script>
+</body>
+</html>
