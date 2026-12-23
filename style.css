@@ -924,6 +924,10 @@ body.hide-topbar #topbar {
   #hud-levelname { display: none; }
 }
 
+.menu-char-wrap{position:relative;width:150px;margin:0 auto;transform-origin:50% 100%;will-change:transform}
+.menu-char-wrap .menu-sprite{width:100%;display:block}
+.menu-char-top{position:absolute;inset:0;opacity:0;pointer-events:none}
+@media (max-height:700px){.menu-char-wrap{width:104px}}
 .menu-sprite{width:150px;height:auto;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(225,6,0,.45));transform-origin:50% 100%;will-change:transform}
 @keyframes menuBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion: reduce){.menu-sprite{animation:none}}
