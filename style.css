@@ -1764,9 +1764,10 @@ img { -webkit-user-drag: none; user-drag: none; }
   border: 2px solid rgba(255,255,255,.22);
   box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 -8px 14px rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.5);
 }
-.banner-marker { width: 52px; height: auto; display: block; transform: translate(2px,4px); filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
-@media (max-width: 700px) {
-  .map-banner { padding: 10px 34px 10px 24px; gap: 10px; }
-  .banner-medallion { width: 46px; height: 46px; }
-  .banner-marker { width: 42px; }
-}
+/* Pose shifted right inside the medallion with percentage sizing/offset only,
+   so it keeps identical proportions on every phone: the whole 960x540 stage
+   scales as one unit and no viewport media query may resize stage children
+   (that made the medallion smaller in portrait than in landscape).
+   84% width + 8% right shift centres the body while the flag tip stays
+   inside the medallion instead of clipping on its right edge. */
+.banner-marker { width: 84%; height: auto; display: block; transform: translate(8%,7%); filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
