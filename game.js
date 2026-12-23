@@ -498,7 +498,9 @@ addEventListener("pointerdown", (e) => {
 
 // touch input (mobile)
 const touch = { left: false, right: false, jump: false };
-const IS_TOUCH = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+// Desktop (fine pointer, even touchscreen laptops) gets no touch buttons
+// and no reserved finger band; only coarse-pointer phones/tablets do.
+const IS_TOUCH = matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches;
 
 const heldLeft = () => keys["ArrowLeft"] || keys["KeyA"] || touch.left;
 const heldRight = () => keys["ArrowRight"] || keys["KeyD"] || touch.right;
@@ -3515,7 +3517,22 @@ addEventListener("appinstalled", () => { deferredInstall = null; refreshInstallU
 // Service worker: makes the game installable on Android Chrome (no bar
 // once installed) and playable offline. Network-first, so updates land.
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  // Installed app follows site updates: check for a new worker on open and
+  // whenever the app returns to foreground; when it takes control, reload
+  // once so the new version runs immediately (no reinstall needed).
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swReloaded) return; swReloaded = true; location.reload();
+  });
+  addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+      const check = () => reg.update().catch(() => {});
+      check();
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      setInterval(check, 60 * 60 * 1000);
+    } catch {}
+  });
 }
 
 function wireTopbar() {
@@ -4023,7 +4040,7 @@ let renderScale = 1;
 function fit() {
   const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
   const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-  const pad = IS_TOUCH ? 0 : 36;
+  const pad = 0; // no reserved black border on desktop either
   // Touch gameplay: reserve a bottom band for the thumb buttons so the
   // playfield ground (and the character standing on it) sits ABOVE the
   // controls instead of underneath the player's thumbs. Presentation
@@ -4157,7 +4174,7 @@ fit();
     }
     return [0,0,0];
   }
-  let visibleSince = null, playStart = null, nextPlay = null, shownFrame = 0;
+  let visibleSince = null, playStart = null, nextPlay = null, shownFrame = 0, lastTrigger = 0;
   function setFrame(f) { if (shownFrame !== f) { img.src = frames[f]; shownFrame = f; } }
   (function tick(now) {
     requestAnimationFrame(tick);
@@ -4165,7 +4182,7 @@ fit();
     const visible = menu && !menu.classList.contains("hidden") && getComputedStyle(menu).display !== "none" && !document.hidden;
     if (!visible) { visibleSince = null; playStart = null; nextPlay = null; setFrame(0); wrap.style.transform = ""; return; }
     if (visibleSince === null) { visibleSince = now; nextPlay = now + 4000; }
-    if (playStart === null && now >= nextPlay) playStart = now;
+    if (playStart === null && now >= nextPlay) { playStart = now; lastTrigger = now; }
     const breath = Math.sin(now / 900) * 1.4;
     if (playStart === null) {
       wrap.style.transform = `translateY(${breath.toFixed(2)}px)`;
@@ -4180,6 +4197,18 @@ fit();
     for (const k of keys) { if (t >= k[0]) cur = k; else break; }
     setFrame(cur[1]);
   })(performance.now());
+  // Tap/click the character to replay the wink — anti-spam: only when it
+  // is not already playing and at least 3s since the last trigger.
+  const charWrap = document.querySelector(".menu-char-wrap");
+  if (charWrap) {
+    charWrap.style.cursor = "pointer";
+    charWrap.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const now = performance.now();
+      if (playStart !== null || now - lastTrigger < 3000) return;
+      lastTrigger = now; playStart = now; nextPlay = now + DUR + 10000;
+    });
+  }
 })();
 
 // ---------------------------------------------------------------- main loop

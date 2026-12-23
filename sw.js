@@ -1,7 +1,7 @@
 // Deadly End service worker: installable PWA (fullscreen, no browser bar)
 // + offline play. Network-first so new versions land immediately; cache
 // is only a fallback when the network is gone.
-const CACHE = "deadly-end-v1";
+const CACHE = "deadly-end-v2";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
