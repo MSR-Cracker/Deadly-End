@@ -4122,35 +4122,67 @@ fit();
 
 
 // ---------------------------------------------------------------- menu character animation
+// Excited welcome: crouch, jump while waving, land squash, jump higher while
+// waving, land, happy beat, repeat. Transform is interpolated every rAF so
+// the bounce is a smooth arc, not a frame slideshow.
 (function menuWave() {
   const el = document.getElementById("menu-char");
   if (!el) return;
   const frames = [1,2,3,4,5,6].map(n => "assets/menu-wave" + n + ".webp");
   frames.forEach(src => { const im = new Image(); im.src = src; });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.src = frames[5]; return; }
-  // [frame, ms, translateY px, scaleX, scaleY] — wave twice, jump, land squash, wave, rest
-  const steps = [
-    [0, 520, 0, 1, 1],
-    [1, 300, -3, 1, 1.02],
-    [2, 300, -5, 0.99, 1.03],
-    [1, 240, -3, 1, 1.02],
-    [2, 340, -6, 0.99, 1.04],
-    [3, 460, -30, 0.97, 1.06],
-    [4, 320, 0, 1.07, 0.91],
-    [5, 560, -3, 1, 1.02],
-    [0, 900, 0, 1, 1],
+  const CYCLE = 1900;
+  // [time ms, translateY, scaleX, scaleY, rotate deg]
+  const keys = [
+    [0,    0, 1,    1,    0],
+    [160,  5, 1.08, 0.88, 0],    // crouch
+    [300, -34, 0.95, 1.08, -4],  // jump 1 rising, waving
+    [430, -48, 0.98, 1.03, 0],   // apex
+    [560, -30, 0.96, 1.07, 4],   // falling, still waving
+    [660,  0, 1,    1,    0],   // touchdown
+    [740,  6, 1.12, 0.86, 0],    // land squash
+    [860,  4, 1.07, 0.90, 0],    // crouch again
+    [1020, -44, 0.94, 1.10, 5],  // jump 2 higher, waving
+    [1170, -64, 0.98, 1.04, 0],  // apex
+    [1320, -38, 0.96, 1.08, -5], // falling
+    [1430, 0, 1,    1,    0],
+    [1510, 7, 1.13, 0.85, 0],    // big land squash
+    [1620, -4, 0.99, 1.03, -2],  // happy rebound wave
+    [1760, 0, 1,    1,    0],
+    [1900, 0, 1,    1,    0],
   ];
-  let i = 0;
-  (function next() {
-    const [f, ms, ty, sx, sy] = steps[i % steps.length]; i++;
+  const ease = x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2) / 2;
+  function poseAt(t) {
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i], b = keys[i+1];
+      if (t >= a[0] && t <= b[0]) {
+        const p = ease((t - a[0]) / (b[0] - a[0]));
+        return [1,2,3,4].map(j => a[j] + (b[j] - a[j]) * p);
+      }
+    }
+    return [0,1,1,0];
+  }
+  function frameAt(t) {
+    // Waving arm alternates fast the whole time he is airborne.
+    const wave = Math.floor(t / 105) % 3; // 0,1,2 -> wave, wave-high, arms-up
+    if (t < 160 || (t >= 740 && t < 860)) return 4;          // crouch/land pose
+    if (t >= 660 && t < 740) return 4;
+    if (t >= 1430 && t < 1510) return 4;
+    if (t >= 1510) return Math.floor(t / 140) % 2 ? 2 : 5;  // happy wave beat
+    return [1, 2, 3][wave];                                   // airborne waving
+  }
+  let start = performance.now(), lastFrame = -1;
+  (function tick(now) {
+    requestAnimationFrame(tick);
     const menu = document.getElementById("menu");
     const visible = menu && !menu.classList.contains("hidden") && getComputedStyle(menu).display !== "none";
-    if (visible && !document.hidden) {
-      el.src = frames[f];
-      el.style.transform = `translateY(${ty}px) scale(${sx}, ${sy})`;
-    }
-    setTimeout(next, ms);
-  })();
+    if (!visible || document.hidden) { start = now - ((now - start) % CYCLE); return; }
+    const t = (now - start) % CYCLE;
+    const [ty, sx, sy, rot] = poseAt(t);
+    el.style.transform = `translateY(${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    const f = frameAt(t);
+    if (f !== lastFrame) { el.src = frames[f]; lastFrame = f; }
+  })(start);
 })();
 
 // ---------------------------------------------------------------- main loop

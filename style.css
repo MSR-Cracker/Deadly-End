@@ -924,7 +924,7 @@ body.hide-topbar #topbar {
   #hud-levelname { display: none; }
 }
 
-.menu-sprite{width:150px;height:auto;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(225,6,0,.45));transform-origin:50% 100%;transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
+.menu-sprite{width:150px;height:auto;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(225,6,0,.45));transform-origin:50% 100%;will-change:transform}
 @keyframes menuBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion: reduce){.menu-sprite{animation:none}}
 @media (max-height:700px){.menu-sprite{width:104px}}
