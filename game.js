@@ -139,6 +139,14 @@ const I18N = {
     master:"Master", music:"Music", sfx:"Effects", muteAll:"Mute all", language:"Language",
     resetProgress:"Reset progress", resetSure:"Sure? Tap again", restart:"restart", pause:"PAUSED", resume:"RESUME", reviveHint:"press anywhere to come back to life", rotate:"rotate your phone for a bigger view",
     installApp:"INSTALL APP", installHint:"Install it and the browser bar disappears for good.", installIos:"Tap Share, then Add to Home Screen — no browser bar.", modeBadge:"MODE 1 COMPLETE", modeName:"Volcanic Lava", modeLabel:"MODE 1 · VOLCANIC LAVA", endTitle:"VOLCANIC LAVA COMPLETE!", endSub:"That was the first mode.", endLevels:"LEVELS", endDeaths:"DEATHS", endTime:"PLAY TIME", endNextMode:"NEXT MODE", endNextSoon:"Coming soon. Rest while you can.", replayFinal:"REPLAY LEVEL 30", skipHint:"press anywhere to skip", fineNext:"FINE. NEXT.", what:"WHAT?!",
+    controlsLayout:"Controls layout", layoutMoveLeft:"Move left · Jump right", layoutJumpLeft:"Jump left · Move right",
+    controlsLayout:"اتجاه أزرار التحكم", layoutMoveLeft:"الحركة شمال · النط يمين", layoutJumpLeft:"النط شمال · الحركة يمين",
+    controlsLayout:"Steuerung", layoutMoveLeft:"Bewegen links · Springen rechts", layoutJumpLeft:"Springen links · Bewegen rechts",
+    controlsLayout:"Controles", layoutMoveLeft:"Mover izquierda · Saltar derecha", layoutJumpLeft:"Saltar izquierda · Mover derecha",
+    controlsLayout:"Управление", layoutMoveLeft:"Движение слева · Прыжок справа", layoutJumpLeft:"Прыжок слева · Движение справа",
+    controlsLayout:"Tata letak kontrol", layoutMoveLeft:"Gerak kiri · Lompat kanan", layoutJumpLeft:"Lompat kiri · Gerak kanan",
+    controlsLayout:"控制布局", layoutMoveLeft:"移动在左 · 跳跃在右", layoutJumpLeft:"跳跃在左 · 移动在右",
+    controlsLayout:"Kontrol düzeni", layoutMoveLeft:"Hareket solda · Zıplama sağda", layoutJumpLeft:"Zıplama solda · Hareket sağda",
     death:["OUCH.","LOL.","SKILL ISSUE.","SO CLOSE.","AGAIN?","PERFECTLY PLANNED.","YOU FELL FOR IT.","THE DEVIL LAUGHS.","CLASSIC.","WHO PUT THAT THERE?","OOPS.","TRY WALKING SLOWER.","THAT ONE'S ON YOU.","HE-HE.","NICE ONE."], },
   ar: { subtitle:"كل مرحلة هتضحك عليك وتوقعك.", play:"العب", map:"الخريطة", settings:"الإعدادات", back:"ارجع", backToMenu:"ارجع للقائمة",
     world:"العالم {n}", world1:"الحُفر", world2:"الشوك", world3:"النهاية", cleared:"خلّصت {n} من 10", totalDeaths:"كل مرات الموت", deathsLabel:"مرات الموت", current:"إنت هنا", nextWorld:"العالم اللي بعده", prevWorld:"العالم اللي قبله", volume:"الصوت", muteDesc:"اقفل الصوت كله",
@@ -3727,6 +3735,7 @@ function showSettings(from) {
 }
 
 function syncSettingsUI() {
+  applyControlLayout(controlLayout, false);
   syncMuteCheckbox();
   const cfg = AudioFX.settings();
   for (const kind of ["master", "music", "sfx"]) {
@@ -3882,6 +3891,32 @@ const endMapBtn = document.getElementById("end-map-btn");
 if (endMapBtn) endMapBtn.addEventListener("click", () => { AudioFX.whoosh(); showMap(); });
 const endReplayBtn = document.getElementById("end-replay-btn");
 if (endReplayBtn) endReplayBtn.addEventListener("click", () => { AudioFX.click(); startGame(LEVELS.length - 1); });
+
+// touch control layout: movement-left/jump-right (default) or swapped.
+// Container is dir=ltr in HTML so RTL UI language can never mirror it.
+let controlLayout = "move-left";
+try { if (localStorage.getItem("de_controls") === "jump-left") controlLayout = "jump-left"; } catch {}
+function applyControlLayout(layout, save = true) {
+  controlLayout = layout === "jump-left" ? "jump-left" : "move-left";
+  const tc = document.getElementById("touch-controls");
+  if (tc) tc.classList.toggle("layout-jump-left", controlLayout === "jump-left");
+  for (const [id, val] of [["layout-move-left", "move-left"], ["layout-jump-left", "jump-left"]]) {
+    const b = document.getElementById(id);
+    if (b) { b.classList.toggle("active", controlLayout === val); b.setAttribute("aria-pressed", controlLayout === val ? "true" : "false"); }
+  }
+  if (save) { try { localStorage.setItem("de_controls", controlLayout); } catch {} }
+}
+for (const [id, val] of [["layout-move-left", "move-left"], ["layout-jump-left", "jump-left"]]) {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener("click", () => { AudioFX.init(); applyControlLayout(val); AudioFX.click(); });
+}
+applyControlLayout(controlLayout, false);
+
+// no selection / copy / long-press callout anywhere in the game
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+document.addEventListener("dragstart", (e) => e.preventDefault());
+document.addEventListener("selectstart", (e) => { if (!e.target.closest || !e.target.closest("input")) e.preventDefault(); });
+document.querySelectorAll("img").forEach((im) => { im.draggable = false; });
 
 // settings wiring
 for (const kind of ["master", "music", "sfx"]) {

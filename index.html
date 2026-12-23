@@ -141,7 +141,18 @@
             </button>
             <div id="lang-list" role="listbox" aria-label="Language" hidden></div>
           </div>
-          <img class="settings-sprite" src="assets/idle.webp" alt="" aria-hidden="true">
+          <div class="set-label controls-label" data-i18n="controlsLayout">Controls layout</div>
+          <div class="layout-options" dir="ltr">
+            <button type="button" id="layout-move-left" class="layout-btn" aria-pressed="true">
+              <span class="layout-glyph" aria-hidden="true"><span>&#171;</span><span>&#187;</span><span class="layout-dots">&middot;&middot;&middot;</span><span class="layout-jump-glyph">&#9650;</span></span>
+              <span data-i18n="layoutMoveLeft">Move left &middot; Jump right</span>
+            </button>
+            <button type="button" id="layout-jump-left" class="layout-btn" aria-pressed="false">
+              <span class="layout-glyph" aria-hidden="true"><span class="layout-jump-glyph">&#9650;</span><span class="layout-dots">&middot;&middot;&middot;</span><span>&#171;</span><span>&#187;</span></span>
+              <span data-i18n="layoutJumpLeft">Jump left &middot; Move right</span>
+            </button>
+          </div>
+          <img class="settings-sprite" src="assets/idle.webp" alt="" aria-hidden="true" draggable="false">
         </div>
       </div>
       <div class="settings-footer">
@@ -186,7 +197,7 @@
 </div>
 
 <!-- TOUCH CONTROLS (mobile only) -->
-<div id="touch-controls" class="hidden">
+<div id="touch-controls" class="hidden" dir="ltr">
   <div class="tc-group tc-move">
     <button id="tc-left" class="tc-btn" aria-label="Move left">
       <svg viewBox="0 0 24 24" width="30" height="30"><path d="M15 5 L7 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
