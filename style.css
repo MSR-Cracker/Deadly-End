@@ -1754,3 +1754,19 @@ img { -webkit-user-drag: none; user-drag: none; }
 .layout-dots { color: var(--muted); font-size: 13px; letter-spacing: 1px; }
 .layout-jump-glyph { color: #ff4b42; font-size: 15px; }
 .settings-sprite { width: 54px; margin-top: 8px; }
+
+/* map banner character: seated in a stone medallion inside the frame (not floating) */
+.map-banner { gap: 14px; padding: 14px 48px 14px 34px; }
+.banner-medallion {
+  flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(225,6,0,.35), rgba(10,10,14,.92) 72%);
+  border: 2px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 -8px 14px rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.5);
+}
+.banner-marker { width: 44px; height: auto; display: block; transform: translateY(5px); filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+@media (max-width: 700px) {
+  .map-banner { padding: 10px 34px 10px 24px; gap: 10px; }
+  .banner-medallion { width: 46px; height: 46px; }
+  .banner-marker { width: 35px; }
+}
