@@ -4091,7 +4091,7 @@ fit();
   if (!el) return;
   const bar = document.getElementById("loading-bar-fill");
   const pct = document.getElementById("loading-pct");
-  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel","banner-flag","menu-wink1","menu-wink2","menu-wink3","menu-wink4","menu-wink5","menu-wink6"];
+  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel","banner-flag","menu-body","menu-skull1","menu-skull2","menu-skull3","menu-skull4","menu-skull5","menu-skull6","menu-skull7","menu-skull8"];
   const imgs = [...Object.values(SPRITES), ...LEVEL_BGS];
   for (const n of extra) { const im = new Image(); im.src = "assets/" + n + ".webp"; imgs.push(im); }
   let done = 0; const total = imgs.length; const t0 = performance.now();
@@ -4122,73 +4122,63 @@ fit();
 
 
 // ---------------------------------------------------------------- menu character animation
-// Look around + wink, with soul: two stacked sprites crossfade while the
-// whole character eases through interpolated poses (tilt toward the look,
-// breathing bob). First play ~4s after the menu opens, then every ~10s
-// while still in the menu. Leaving the menu resets the schedule.
+// Separate parts: static headless body + skull frames on top. Only the
+// skull moves (smooth eased tilt/shift, hard frame switches so there is
+// no crossfade ghost and no glow). First play ~4s after the menu opens,
+// then every ~10s while still in the menu. Leaving resets the schedule.
 (function menuWink() {
-  const wrap = document.querySelector(".menu-char-wrap");
-  const a = document.getElementById("menu-char");
-  const b = document.getElementById("menu-char-b");
-  if (!wrap || !a || !b) return;
-  const frames = [1,2,3,4,5,6].map(n => "assets/menu-wink" + n + ".webp");
+  const wrap = document.querySelector(".menu-skull-wrap");
+  const img = document.getElementById("menu-char");
+  if (!wrap || !img) return;
+  const frames = [1,2,3,4,5,6,7,8].map(n => "assets/menu-skull" + n + ".webp");
   frames.forEach(src => { const im = new Image(); im.src = src; });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { a.src = frames[0]; b.style.opacity = "0"; return; }
-  // [time ms, frame, translateX, translateY, rotate deg, scaleY]
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { img.src = frames[0]; return; }
+  // [time ms, frame, translateX, translateY, rotate deg]
   const keys = [
-    [0,    0, 0,  0,  0,    1],
-    [550,  1, -5, 1, -3.2,  1.005],  // look one way
-    [1050, 1, -5, 0, -3.2,  1],
-    [1550, 2, 5,  1,  3.4,  1.005],  // look the other way
-    [2050, 3, 0,  0,  0,    1],      // back to viewer
-    [2450, 4, -2, 2, -2.2, 0.995],   // wink
-    [2900, 5, 0, -3,  0,    1.015],  // happy closed eyes, tiny lift
-    [3400, 0, 0,  0,  0,    1],      // settle
+    [0,    0, 0,  0,  0],
+    [550,  1, -3, 1, -2],
+    [1000, 2, -5, 1, -3],
+    [1500, 3, 0,  0,  0],
+    [2000, 4, 4,  1,  2.5],
+    [2500, 5, 0,  0,  0],
+    [2900, 6, -1, 1, -1.5],
+    [3400, 7, 0, -2,  0],
+    [4000, 0, 0,  0,  0],
   ];
-  const DUR = 3400, FADE = 240;
+  const DUR = 4000;
   const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
   function poseAt(t) {
     for (let i = 0; i < keys.length - 1; i++) {
       const k1 = keys[i], k2 = keys[i+1];
       if (t >= k1[0] && t <= k2[0]) {
         const p = ease((t - k1[0]) / (k2[0] - k1[0]));
-        return [2,3,4,5].map(j => k1[j] + (k2[j] - k1[j]) * p);
+        return [2,3,4].map(j => k1[j] + (k2[j] - k1[j]) * p);
       }
     }
-    return [0,0,0,1];
+    return [0,0,0];
   }
   let visibleSince = null, playStart = null, nextPlay = null, shownFrame = 0;
-  function setFrame(f, opacity) {
-    if (b.dataset.frame !== String(f)) { b.src = frames[f]; b.dataset.frame = String(f); }
-    b.style.opacity = opacity.toFixed(3);
-  }
+  function setFrame(f) { if (shownFrame !== f) { img.src = frames[f]; shownFrame = f; } }
   (function tick(now) {
     requestAnimationFrame(tick);
     const menu = document.getElementById("menu");
     const visible = menu && !menu.classList.contains("hidden") && getComputedStyle(menu).display !== "none" && !document.hidden;
-    if (!visible) { visibleSince = null; playStart = null; nextPlay = null; setFrame(0, 0); a.src = frames[0]; shownFrame = 0; return; }
+    if (!visible) { visibleSince = null; playStart = null; nextPlay = null; setFrame(0); wrap.style.transform = ""; return; }
     if (visibleSince === null) { visibleSince = now; nextPlay = now + 4000; }
     if (playStart === null && now >= nextPlay) playStart = now;
-    // breathing always, so he never looks frozen while waiting
-    const breath = Math.sin(now / 850) * 2.2;
-    const breathScale = 1 + Math.sin(now / 850) * 0.008;
+    const breath = Math.sin(now / 900) * 1.4;
     if (playStart === null) {
-      wrap.style.transform = `translateY(${breath.toFixed(2)}px) scale(1, ${breathScale.toFixed(4)})`;
-      setFrame(0, 0);
-      if (shownFrame !== 0) { a.src = frames[0]; shownFrame = 0; }
+      wrap.style.transform = `translateY(${breath.toFixed(2)}px)`;
+      setFrame(0);
       return;
     }
     const t = now - playStart;
-    if (t >= DUR) { playStart = null; nextPlay = now + 10000; a.src = frames[0]; shownFrame = 0; setFrame(0, 0); return; }
-    const [tx, ty, rot, sy] = poseAt(t);
-    wrap.style.transform = `translate(${tx.toFixed(2)}px, ${(ty + breath * 0.4).toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(1, ${(sy * breathScale).toFixed(4)})`;
-    // crossfade into the next key's frame during the last FADE ms before it
-    let cur = keys[0], nxt = null;
-    for (const k of keys) { if (t >= k[0]) cur = k; else { nxt = k; break; } }
-    if (shownFrame !== cur[1]) { a.src = frames[cur[1]]; shownFrame = cur[1]; }
-    if (nxt && nxt[0] - t <= FADE && nxt[1] !== cur[1]) {
-      setFrame(nxt[1], ease(1 - (nxt[0] - t) / FADE));
-    } else setFrame(cur[1], 0);
+    if (t >= DUR) { playStart = null; nextPlay = now + 10000; setFrame(0); return; }
+    const [tx, ty, rot] = poseAt(t);
+    wrap.style.transform = `translate(${tx.toFixed(2)}px, ${(ty + breath * 0.35).toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
+    let cur = keys[0];
+    for (const k of keys) { if (t >= k[0]) cur = k; else break; }
+    setFrame(cur[1]);
   })(performance.now());
 })();
 

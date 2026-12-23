@@ -924,15 +924,11 @@ body.hide-topbar #topbar {
   #hud-levelname { display: none; }
 }
 
-.menu-char-wrap{position:relative;width:150px;margin:0 auto;transform-origin:50% 100%;will-change:transform}
-.menu-char-wrap .menu-sprite{width:100%;display:block}
-.menu-char-top{position:absolute;inset:0;opacity:0;pointer-events:none}
-@media (max-height:700px){.menu-char-wrap{width:104px}}
-.menu-sprite{width:150px;height:auto;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(225,6,0,.45));transform-origin:50% 100%;will-change:transform}
-@keyframes menuBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@media (prefers-reduced-motion: reduce){.menu-sprite{animation:none}}
-@media (max-height:700px){.menu-sprite{width:104px}}
-
+.menu-char-wrap{position:relative;width:150px;height:194px;margin:0 auto}
+.menu-body-img{position:absolute;bottom:0;left:50%;width:92px;transform:translateX(-50%);display:block}
+.menu-skull-wrap{position:absolute;top:0;left:50%;width:132px;margin-left:-66px;transform-origin:50% 92%;will-change:transform}
+.menu-skull-img{width:100%;display:block}
+@media (max-height:700px){.menu-char-wrap{width:104px;height:135px}.menu-body-img{width:64px}.menu-skull-wrap{width:92px;margin-left:-46px}}
 /* user-supplied artwork backgrounds.
    The art is dark in BOTH themes: no white wash in light mode (it turned the
    screens milky and buried the skull/cave art). Instead the menu/map keep a
