@@ -1177,7 +1177,6 @@ button#play-btn:active, button#end-menu-btn:active { transform: translateY(3px) 
 #tc-left { background-image: url("assets/tc-left-img.webp"); }
 #tc-right { background-image: url("assets/tc-right-img.webp"); }
 #tc-jump { background-image: url("assets/tc-jump-img.webp"); }
-#tc-restart { background-image: url("assets/tc-restart-img.webp"); }
 .tc-btn.held, .tc-btn:active {
   background-color: transparent; border: none; color: inherit;
   transform: scale(.92); filter: brightness(1.25) drop-shadow(0 6px 14px rgba(237,10,6,.5));
@@ -1694,3 +1693,26 @@ button#play-btn, button#end-menu-btn { width: 308px; }
 }
 /* install-as-app hint under menu buttons (PWA: no browser bar once installed) */
 .install-hint { margin-top: 10px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.72); text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+
+/* ============================================================ v33: PLAY button + touch controls
+   PLAY root cause: .menu-inner had max-height:100dvh — on a landscape phone
+   dvh (~360px) is below the 540px design height, so flex shrank the PLAY
+   button (min-height:0) to bare text with no red artwork. Portrait dvh is
+   tall, which is why it only broke in landscape. Design box is 960x540 and
+   scaled as one unit: nothing inside may size against the real viewport. */
+.menu-inner { max-height: none; height: 100%; overflow: hidden; }
+.menu-inner > * { flex: none; }
+button#play-btn { width: 308px; height: 96px; min-height: 96px; }
+button#end-menu-btn { height: 79px; min-height: 79px; }
+#settings-btn { height: 83px; min-height: 83px; }
+.menu-row > * { flex: none; }
+/* touch controls: smaller, translucent, in the reserved bottom band below
+   the playfield ground (see fit() reserve) — thumbs no longer cover the
+   character at spawn. Bottom-right restart removed (HUD restart remains). */
+#touch-controls {
+  padding: 0 max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.tc-group { gap: 12px; }
+.tc-btn { width: clamp(48px, 13vmin, 64px); height: clamp(48px, 13vmin, 64px); opacity: .85; }
+.tc-jump { width: clamp(58px, 16vmin, 76px); height: clamp(58px, 16vmin, 76px); }
+.tc-btn.held, .tc-btn:active { opacity: 1; }

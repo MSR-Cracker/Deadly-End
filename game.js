@@ -484,7 +484,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => (keys[e.code] = false));
 addEventListener("pointerdown", (e) => {
   if (Game.state !== "dead" || Game.paused) return;
-  if (e.target.closest("button, input, select, textarea, a, #topbar, #touch-controls")) return;
+  if (e.target.closest("#hud button, input, select, textarea, a, #topbar")) return; // touch controls DO revive: press anywhere means anywhere
   Game.requestRespawn();
 });
 
@@ -3537,11 +3537,6 @@ bindHold("tc-jump",
   () => { touch.jump = true; jumpBuffered = 0.12; },
   () => (touch.jump = false)
 );
-document.getElementById("tc-restart").addEventListener("pointerdown", (e) => {
-  e.preventDefault();
-  if (Game.state === "play") Game.restartLevel(true);
-  else if (Game.state === "dead") Game.requestRespawn();
-});
 // HUD icon buttons: back to map (top-left) / restart (top-right).
 // pointerdown + the global respawn handler ignoring <button> means these
 // never trigger the press-anywhere respawn.
@@ -3569,6 +3564,7 @@ document.getElementById("pause-map").addEventListener("click", () => { AudioFX.c
 
 function setTouchControlsVisible(v) {
   touchEl.classList.toggle("hidden", !(v && IS_TOUCH));
+  fit();
 }
 
 // ---------------------------------------------------------------- world map (3 worlds x 10)
@@ -3993,10 +3989,17 @@ function fit() {
   const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
   const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
   const pad = IS_TOUCH ? 0 : 36;
-  const scale = Math.min((vw - pad) / W, (vh - pad) / H);
+  // Touch gameplay: reserve a bottom band for the thumb buttons so the
+  // playfield ground (and the character standing on it) sits ABOVE the
+  // controls instead of underneath the player's thumbs. Presentation
+  // only — level layout/physics untouched.
+  const controlsOn = IS_TOUCH && typeof touchEl !== "undefined" && touchEl && !touchEl.classList.contains("hidden");
+  const reserve = controlsOn && vw > vh ? Math.round(Math.min(84, Math.max(56, vh * 0.16))) : 0;
+  const scale = Math.min((vw - pad) / W, (vh - pad - reserve) / H);
   const cw = Math.round(W * scale), ch = Math.round(H * scale);
   cv.style.width = cw + "px";
   cv.style.height = ch + "px";
+  document.getElementById("stage").style.paddingBottom = reserve + "px";
   // DPR-aware backing store, capped (2 desktop / 1.5 touch) for sharpness without GPU burn
   const dpr = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2);
   const bw = Math.max(W, Math.round(cw * dpr)), bh = Math.max(H, Math.round(ch * dpr));
@@ -4009,12 +4012,12 @@ function fit() {
     el.style.width = W + "px";
     el.style.height = H + "px";
     el.style.left = "50%";
-    el.style.top = "50%";
+    el.style.top = `calc(50% - ${reserve / 2}px)`;
     el.style.transform = `translate(-50%, -50%) scale(${scale})`;
   }
   hudEl.style.width = W + "px";
   hudEl.style.left = "50%";
-  hudEl.style.top = `calc(50% - ${ch / 2}px)`;
+  hudEl.style.top = `calc(50% - ${ch / 2 + reserve / 2}px)`;
   hudEl.style.transform = `translateX(-50%) scale(${scale})`;
   document.documentElement.style.setProperty("--stage-scale", scale);
   const rot = document.getElementById("rotate-hint");
@@ -4053,7 +4056,7 @@ fit();
   if (!el) return;
   const bar = document.getElementById("loading-bar-fill");
   const pct = document.getElementById("loading-pct");
-  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-restart-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel"];
+  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel"];
   const imgs = [...Object.values(SPRITES), ...LEVEL_BGS];
   for (const n of extra) { const im = new Image(); im.src = "assets/" + n + ".webp"; imgs.push(im); }
   let done = 0; const total = imgs.length; const t0 = performance.now();
