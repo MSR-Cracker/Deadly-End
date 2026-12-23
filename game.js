@@ -4091,7 +4091,7 @@ fit();
   if (!el) return;
   const bar = document.getElementById("loading-bar-fill");
   const pct = document.getElementById("loading-pct");
-  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel","banner-flag"];
+  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel","banner-flag","menu-wave1","menu-wave2","menu-wave3","menu-wave4","menu-wave5","menu-wave6"];
   const imgs = [...Object.values(SPRITES), ...LEVEL_BGS];
   for (const n of extra) { const im = new Image(); im.src = "assets/" + n + ".webp"; imgs.push(im); }
   let done = 0; const total = imgs.length; const t0 = performance.now();
@@ -4118,6 +4118,39 @@ fit();
     else { im.addEventListener("load", tick, { once: true }); im.addEventListener("error", tick, { once: true }); }
   }
   setTimeout(finish, 5000); // never trap the player on loading
+})();
+
+
+// ---------------------------------------------------------------- menu character animation
+(function menuWave() {
+  const el = document.getElementById("menu-char");
+  if (!el) return;
+  const frames = [1,2,3,4,5,6].map(n => "assets/menu-wave" + n + ".webp");
+  frames.forEach(src => { const im = new Image(); im.src = src; });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.src = frames[5]; return; }
+  // [frame, ms, translateY px, scaleX, scaleY] — wave twice, jump, land squash, wave, rest
+  const steps = [
+    [0, 520, 0, 1, 1],
+    [1, 300, -3, 1, 1.02],
+    [2, 300, -5, 0.99, 1.03],
+    [1, 240, -3, 1, 1.02],
+    [2, 340, -6, 0.99, 1.04],
+    [3, 460, -30, 0.97, 1.06],
+    [4, 320, 0, 1.07, 0.91],
+    [5, 560, -3, 1, 1.02],
+    [0, 900, 0, 1, 1],
+  ];
+  let i = 0;
+  (function next() {
+    const [f, ms, ty, sx, sy] = steps[i % steps.length]; i++;
+    const menu = document.getElementById("menu");
+    const visible = menu && !menu.classList.contains("hidden") && getComputedStyle(menu).display !== "none";
+    if (visible && !document.hidden) {
+      el.src = frames[f];
+      el.style.transform = `translateY(${ty}px) scale(${sx}, ${sy})`;
+    }
+    setTimeout(next, ms);
+  })();
 })();
 
 // ---------------------------------------------------------------- main loop
