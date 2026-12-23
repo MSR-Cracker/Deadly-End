@@ -1764,9 +1764,9 @@ img { -webkit-user-drag: none; user-drag: none; }
   border: 2px solid rgba(255,255,255,.22);
   box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 -8px 14px rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.5);
 }
-.banner-marker { width: 44px; height: auto; display: block; transform: translateY(5px); filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+.banner-marker { width: 52px; height: auto; display: block; transform: translate(2px,4px); filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
 @media (max-width: 700px) {
   .map-banner { padding: 10px 34px 10px 24px; gap: 10px; }
   .banner-medallion { width: 46px; height: 46px; }
-  .banner-marker { width: 35px; }
+  .banner-marker { width: 42px; }
 }

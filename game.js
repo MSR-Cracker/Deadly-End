@@ -4091,7 +4091,7 @@ fit();
   if (!el) return;
   const bar = document.getElementById("loading-bar-fill");
   const pct = document.getElementById("loading-pct");
-  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel"];
+  const extra = ["btn-icon-back","btn-icon-restart","btn-nav","btn-play","btn-settings","hud-badge","hud-banner","map-bg-1","map-bg-2","map-bg-3","map-marker","menu-bg","node-current","node-done","node-locked","pause-bg","settings-bg","tc-jump-img","tc-left-img","tc-right-img","victory-bg","loading-bg","throne-bg","ui-banner","ui-counter","ui-skull-gold","ui-lock","ui-slider-thumb","ui-slider-track","ui-toggle-track","ui-toggle-knob","ui-loading-frame","ui-lang-panel","banner-flag"];
   const imgs = [...Object.values(SPRITES), ...LEVEL_BGS];
   for (const n of extra) { const im = new Image(); im.src = "assets/" + n + ".webp"; imgs.push(im); }
   let done = 0; const total = imgs.length; const t0 = performance.now();
