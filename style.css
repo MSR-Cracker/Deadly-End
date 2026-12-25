@@ -1807,3 +1807,7 @@ button#end-menu-btn{padding:0 20px;overflow:hidden}
 .world-nav-btn .wn-thumb{flex:none;margin:0}
 .world-nav-btn.ice-entry{min-width:250px;padding:10px 16px}
 .world-nav-btn.ice-entry .wn-thumb{width:72px;height:42px}
+
+/* current door glow follows the arch sprite alpha, no rectangular outline */
+.map-node.current .node-door{box-shadow:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgba(237,10,6,.85)) drop-shadow(0 14px 18px rgba(0,0,0,.5))}
+body.mode-frozen .map-node.current .node-door{box-shadow:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgba(84,200,255,.9)) drop-shadow(0 14px 18px rgba(0,0,0,.5))}
