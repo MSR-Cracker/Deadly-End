@@ -939,10 +939,10 @@ body.hide-topbar #topbar {
   background:center / cover no-repeat;
 }
 /* menu: art stays sharp and clear, only a gentle shade for text contrast */
-#menu::before, #end-screen::before {
+#menu::before {
   background-image:
     linear-gradient(180deg, rgba(5,5,8,.14), rgba(5,5,8,.38)),
-    url("assets/menu-bg.webp");
+    url("assets/menu-combined.webp");
 }
 #menu .menu-watermark { display:none; }
 /* map: bg art has its own dotted trail that fights the node path, so it is
@@ -951,7 +951,7 @@ body.hide-topbar #topbar {
 #map-screen::before {
   background-image:
     linear-gradient(180deg, rgba(5,5,8,.52), rgba(5,5,8,.68)),
-    url("assets/map-bg-1.webp");
+    url("assets/lava-map-bg-1.webp");
   filter:blur(2.5px) brightness(.72) saturate(.8);
 }
 #map-screen .map-cave { display:none; }
@@ -1053,7 +1053,7 @@ button#play-btn:active, button#end-menu-btn:active { transform: translateY(4px) 
   content:""; position:absolute; inset:-24px; z-index:0; pointer-events:none;
   background:
     linear-gradient(180deg, rgba(5,5,8,.62), rgba(5,5,8,.82)),
-    url("assets/menu-bg.webp") center / cover no-repeat;
+    url("assets/menu-combined.webp") center / cover no-repeat;
   filter: brightness(.8) saturate(.9);
 }
 .settings-inner {
@@ -1103,7 +1103,7 @@ button#play-btn:active, button#end-menu-btn:active { transform: translateY(3px) 
 #settings-screen::before {
   background:
     linear-gradient(180deg, rgba(5,5,8,.55), rgba(5,5,8,.78)),
-    url("assets/settings-bg.webp") center / cover no-repeat;
+    url("assets/lava-settings-bg.webp") center / cover no-repeat;
   filter: brightness(.92) saturate(.95);
 }
 #end-screen::before {
@@ -1123,7 +1123,7 @@ button#play-btn:active, button#end-menu-btn:active { transform: translateY(3px) 
   content:""; position:absolute; inset:-24px; z-index:0; pointer-events:none;
   background:
     linear-gradient(180deg, rgba(5,5,8,.42), rgba(5,5,8,.68)),
-    url("assets/pause-bg.webp") center / cover no-repeat;
+    url("assets/lava-pause-bg.webp") center / cover no-repeat;
 }
 .pause-inner {
   position: relative; z-index: 1;
@@ -1204,7 +1204,7 @@ button#play-btn:active, button#end-menu-btn:active { transform: translateY(3px) 
 /* loading screen (user artwork) */
 #loading-screen {
   position: fixed; inset: 0; z-index: 100;
-  background: #050506 url("assets/loading-bg.webp") center / cover no-repeat;
+  background: #050506 url("assets/menu-combined.webp") center / cover no-repeat;
   display: flex; align-items: flex-end; justify-content: center;
   transition: opacity .48s ease;
 }
@@ -1791,3 +1791,8 @@ body.mode-frozen #map-path-done{stroke:#54c8ff}
 .mode-card.locked{filter:grayscale(.85) brightness(.55)}
 body.mode-frozen #play-btn{filter:hue-rotate(185deg) saturate(1.2)}
 @media (max-width:640px){.mode-card{width:150px;height:72px}.mode-card-name{font-size:12px}}
+
+/* story regions: lava identity vs ice identity, combined menu */
+body.mode-frozen #settings-screen::before{background-image:linear-gradient(180deg,rgba(5,5,8,.55),rgba(5,5,8,.78)),url("assets/ice-settings-bg.webp")}
+body.mode-frozen #pause-screen::before{background-image:linear-gradient(180deg,rgba(5,5,8,.42),rgba(5,5,8,.68)),url("assets/ice-pause-bg.webp")}
+body.mode-frozen #end-screen::before{background-image:linear-gradient(180deg,rgba(5,5,8,.28),rgba(5,5,8,.66)),url("assets/ice-menu-bg.webp")}
