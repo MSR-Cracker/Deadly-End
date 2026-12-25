@@ -3,10 +3,19 @@
 A troll platformer where every level is lying to you: collapsing floors, pop-up
 spikes, fake doors, inverted controls, lasers, saws and more.
 
-**Mode 1: Volcanic Lava** — 30 handcrafted levels across 3 worlds
-(The Pits · The Spikes · The End), 8 languages, procedural audio, touch
-controls for phones (landscape), death counter and saved progress.
-More modes are coming; this website is temporary until the app release.
+Two modes, 60 levels total, each with its own saved progress and death count:
+
+- **Mode 1: Volcanic Lava** — 30 levels across 3 worlds
+  (The Pits · The Spikes · The End).
+- **Mode 2: Frozen End** — 30 levels across 3 worlds
+  (Frozen Lake · Ice Cave · Storm Peak): slippery ice, speed gates,
+  cracking floors, icicle baits, avalanches, grow/shrink gates and
+  camera-following wide/tall levels. Unlocks after finishing Mode 1
+  (or if you already played the separate Frozen test build).
+
+8 languages, procedural audio, touch controls for phones (landscape).
+This website is temporary until the app release. The `mode2-frozen/`
+folder keeps the standalone Frozen test build.
 
 Play: open the live site, or run locally below. On a phone, rotate to
 landscape — touch buttons (move / jump / restart) appear automatically.

@@ -52,6 +52,10 @@
       <div class="menu-char-wrap" aria-hidden="true"><img class="menu-body-img" src="assets/menu-body.webp" alt="" draggable="false"><div class="menu-skull-wrap"><img class="menu-skull-img" id="menu-char" src="assets/menu-skull1.webp" alt="" draggable="false"></div></div>
       <h1 class="title"><span class="t-fable">DEADLY</span><span class="t-devil">END</span></h1>
       <p class="subtitle"><span data-i18n="subtitle">every level is lying to you.</span></p>
+      <div class="mode-select" role="group" aria-label="Mode">
+        <button id="mode-btn-1" class="mode-card mode-lava active" aria-pressed="true"><img src="assets/level-bg-1.webp" alt=""><span class="mode-card-name">VOLCANIC LAVA</span><span class="mode-card-sub">30 🔥</span></button>
+        <button id="mode-btn-2" class="mode-card mode-frozen-card" aria-pressed="false"><img src="assets/bg-lake.webp" alt=""><span class="mode-card-name">FROZEN END</span><span class="mode-card-sub">30 ❄</span></button>
+      </div>
       <button id="play-btn"><span data-i18n="play">PLAY</span><span class="play-tri" aria-hidden="true">&#9654;</span></button>
       <div class="menu-row">
         <button id="settings-btn" class="menu-btn"><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.7 3.2 2.8-1.6 2.4 2.4-1.6 2.8L21.2 9.5v3.4l-3.2.7 1.6 2.8-2.4 2.4-2.8-1.6L13.7 22h-3.4l-.7-3.2-2.8 1.6-2.4-2.4 1.6-2.8L2.8 14.5V11.1l3.2-.7L4.4 7.6l2.4-2.4 2.8 1.6L10.3 2zm1.7 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg></span><span data-i18n="settings">SETTINGS</span></button>
@@ -178,6 +182,7 @@
         <span class="end-next-text"><strong data-i18n="endNextMode">NEXT MODE</strong><span data-i18n="endNextSoon">Coming soon. Rest while you can.</span></span>
       </div>
       <div class="end-buttons">
+        <button id="end-next-btn" class="pause-btn primary hidden"><span data-i18n="mode2Name">FROZEN END</span> ❄</button>
         <button id="end-map-btn" class="pause-btn"><span data-i18n="map">MAP</span></button>
         <button id="end-replay-btn" class="pause-btn"><span data-i18n="replayFinal">REPLAY LEVEL 30</span></button>
         <button id="end-menu-btn" data-i18n="backToMenu">BACK TO MENU</button>
@@ -216,6 +221,6 @@
 <!-- portrait rotate hint -->
 <div id="rotate-hint">&#8635; <span data-i18n="rotate">rotate your phone for a bigger view</span></div>
 
-<script src="game.js"></script>
+<script src="game.js?v=20261225-merged"></script>
 </body>
 </html>
