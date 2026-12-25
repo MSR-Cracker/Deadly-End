@@ -33,7 +33,7 @@ const PALETTES = {
 
 // ---- character sprites (real artwork, code drawing is fallback) ----
 const SPRITES = {};
-for (const n of ["idle","run1","run2","run3","run4","jump","fall","ghost","door","door1","door2","door3","door4","spring","spikes","plat-ice","plat-snow","plat-crack","plat-melt","plat-float","plat-moving","trap-saw","trap-button","trap-button-pressed","plat-wall","crumble1","crumble2","crumble3","crumble4","fallblock1","fallblock2","fallblock3","trap-side-spikes","trap-invert","portal1","portal2","portal3","portal4","pose-victory","icicle","avalanche","btn-grow","btn-shrink","coin","snowball","snowflake","fire","door-frozen"]) {
+for (const n of ["idle","run1","run2","run3","run4","jump","fall","ghost","door","door1","door2","door3","door4","spring","spikes","plat-ice","plat-snow","plat-crack","plat-melt","plat-float","plat-moving","trap-saw","trap-button","trap-button-pressed","plat-wall","crumble1","crumble2","crumble3","crumble4","fallblock1","fallblock2","fallblock3","trap-side-spikes","trap-invert","portal1","portal2","portal3","portal4","pose-victory","icicle","btn-grow","btn-shrink","coin","snowball","snowflake","fire","door-frozen"]) {
   const img = new Image();
   img.src = "assets/" + n + ".webp";
   SPRITES[n] = img;
@@ -2302,33 +2302,75 @@ class WindZone {
 }
 
 class Avalanche {
+  // Animated avalanche: a pack of rolling snowballs that grow as they
+  // chase you, with snow spray and rumble. No static square image.
   constructor(opts = {}) { this.speed = opts.speed ?? 252; this.triggerX = opts.triggerX ?? 120; this.floorY = opts.floorY ?? 480; this.reset(); }
-  reset() { this.x = -380; this.active = false; this.t = 0; }
+  reset() { this.x = -380; this.active = false; this.t = 0; this.rot = 0; }
   update(dt, g) {
     this.t += dt;
     if (!this.active) {
-      // Speed-scaled ambush: the faster you cross the line, the closer
-      // behind you the avalanche already is when it reveals itself.
       const info = revealInfo(g.player, this.triggerX, { lead: 0.22, minDist: 0, maxDist: 110, minSpeed: 60 });
       if (g.player.x > this.triggerX || (info.dx > 0 && info.near)) {
         this.active = true;
         this.x = -380 + clamp((Math.abs(g.player.vx) - 170) * 0.32, 0, 64);
-        markReveal(g, "avalanche"); AudioFX.rumble(); g.shake(5, 0.4);
+        markReveal(g, "avalanche"); AudioFX.rumble(); g.shake(6, 0.45);
       }
     }
     if (this.active) {
       this.x += this.speed * dt;
-      if (Math.random() < dt * 30) spawnParticle(this.x + rand(180, 320), this.floorY - rand(0, 60), rand(-40, 40), rand(-90, -20), rand(2, 5), 0.8, "#eaf7ff", true);
-      if (Math.random() < dt * 2) g.shake(2.5, 0.12);
+      this.rot += this.speed * dt / 90; // rolling rotation
+      // dense snow spray kicked up by the balls + powder cloud behind
+      for (let i = 0; i < 3; i++) if (Math.random() < dt * 55)
+        spawnParticle(this.x + rand(60, 330), this.floorY - rand(0, 90), rand(-160, -30), rand(-190, -40), rand(2, 6), rand(0.5, 1.0), "#f2faff", true);
+      if (Math.random() < dt * 26)
+        spawnParticle(this.x + rand(0, 200), this.floorY - rand(40, 240), rand(-90, -20), rand(-30, 30), rand(4, 9), rand(0.7, 1.3), "rgba(234,247,255,0.75)", false);
+      if (Math.random() < dt * 3) g.shake(3, 0.14);
     }
   }
   solids() { return []; }
   kills() { return this.active ? [R(this.x + 40, this.floorY - 330, 270, 330)] : []; }
   draw() {
-    if (!this.active && this.x < -360) return;
-    const img = SPRITES.avalanche, h = 380, w = spriteReady(img) ? h * img.naturalWidth / img.naturalHeight : 420;
-    if (spriteReady(img)) ctx.drawImage(img, this.x, this.floorY - h + Math.sin(this.t * 9) * 3, w, h);
-    else { ctx.fillStyle = "#eaf7ff"; ctx.beginPath(); ctx.ellipse(this.x + 180, this.floorY - 90, 190, 130, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (!this.active) return;
+    const img = SPRITES.snowball;
+    const grow = clamp(0.72 + this.t * 0.10, 0.72, 1.18); // balls grow while chasing
+    // [offsetX, radius, bouncePhase, rotSpeed] front ball leads, pack behind/above
+    const balls = [
+      [238, 96, 0.0, 1.00], [128, 122, 1.7, 0.82], [18, 142, 3.4, 0.70],
+      [196, 66, 2.6, 1.35], [84, 78, 0.9, 1.15], [-28, 96, 4.5, 0.90],
+      [150, 48, 5.3, 1.6],
+    ];
+    // powder cloud silhouette behind the pack (soft circles, no square edges)
+    ctx.save();
+    ctx.fillStyle = "rgba(226,243,255,0.26)";
+    for (let i = 0; i < 9; i++) {
+      const cx = this.x - 60 + i * 46 + Math.sin(this.t * 3 + i * 1.9) * 10;
+      const cy = this.floorY - 70 - (i % 3) * 62 - Math.sin(this.t * 4.2 + i) * 8;
+      ctx.beginPath(); ctx.arc(cx, cy, (58 + (i % 4) * 16) * grow, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    for (const [ox, r0, phase, rs] of balls) {
+      const r = r0 * grow;
+      const bounce = Math.abs(Math.sin(this.t * 5.2 + phase)) * 12;
+      const cx = this.x + ox, cy = this.floorY - r + 14 - bounce;
+      // ground shadow
+      ctx.save(); ctx.fillStyle = "rgba(10,30,50,0.35)";
+      ctx.beginPath(); ctx.ellipse(cx, this.floorY + 6, r * 0.92, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(this.rot * rs + phase);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip(); // circular: no square edges ever
+      if (spriteReady(img)) ctx.drawImage(img, -r, -r, r * 2, r * 2);
+      else { ctx.fillStyle = "#eaf7ff"; ctx.fillRect(-r, -r, r * 2, r * 2); }
+      // rolling surface detail so rotation reads clearly
+      ctx.fillStyle = "rgba(160,205,240,0.5)";
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.13 + phase, d = r * (0.35 + (i % 3) * 0.2);
+        ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, r * 0.13, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      // rim light
+      ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, r - 2, -2.4, -0.7); ctx.stroke(); ctx.restore();
+    }
   }
 }
 
