@@ -3263,8 +3263,7 @@ const Game = {
       if(fz&&this.state==="play"){const k=clamp(1-(this.freezeT||0)/fz.limit,0,1);
         ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(W/2-130,14,260,16);
         ctx.fillStyle=k>0.35?"#7fd4ff":"#ff5040";ctx.fillRect(W/2-127,17,254*k,10);
-        ctx.font=`900 12px ${FONT}`;ctx.textAlign="center";ctx.fillStyle="#fff";
-        ctx.fillText("❄ FREEZE",W/2,44);}
+        }
       // vignette (gradient cached)
       if (!vignetteCache.grad) {
         const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.95);
