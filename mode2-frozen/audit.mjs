@@ -24,13 +24,31 @@ const DT=1/60;
 function load(i){Game.loadLevel(i);Game.state="play";Game.wipeDir=0;for(const k in keys)keys[k]=false;}
 function setKeys(l,r,j){keys.ArrowLeft=l;keys.ArrowRight=r;keys.Space=j;}
 // hold-right audit
-let holdFail=[];
+let holdFail=[];let revealFail=[];
+const REVEAL_TYPES=new Set(["PopSpikes","Icicle","SpeedGate","SpeedSpikes","FakeDoor","CoinTrap","GrowingSnowball","Avalanche","MirrorIce"]);
 for(let i=0;i<30;i++){load(i);setKeys(false,true,false);
+  const hasReveal=Game.level.traps.some(t=>REVEAL_TYPES.has(t.constructor.name));
   for(let t=0;t<60*25&&Game.state==="play";t++)Game.update(DT);
   const won=Game.state==="win"||Game.state==="betweenLevels";
-  console.log(`HOLD ${i+1} ${LEVELS[i].name}: ${Game.state} x=${Math.round(Game.player.x)}`);
-  if(won||Game.state==="play")holdFail.push(i+1);}
+  console.log(`HOLD ${i+1} ${LEVELS[i].name}: ${Game.state} x=${Math.round(Game.player.x)} reveals=${Game.revealCount||0} last=${Game.lastReveal||"-"}`);
+  if(won||Game.state==="play")holdFail.push(i+1);
+  // (targeted first-encounter rush tests below cover reveal traps that a
+  // plain hold-right bot dies before reaching, e.g. past crack/melt runs)
+  void hasReveal;}
 console.log("HOLD-RIGHT SURVIVORS:",holdFail.join(",")||"none");
+// Targeted first-encounter rush: spawn just before each reveal-trap type at
+// full speed, hold right, no braking/jumping. Must reveal AND kill.
+const RUSH_TESTS=[
+ ["pop-spikes",0,800,448],["speed-gate",0,688,448],["speed-spikes",2,350,448],
+ ["icicle",3,950,448],["fake-door",4,1300,448],["coin",6,680,448],
+ ["snowball",8,900,448],["avalanche",14,200,448],["mirror-then-coin",6,300,448]];
+for(const [name,li,x,y] of RUSH_TESTS){
+  load(li);Game.player.x=x;Game.player.y=y;Game.player.vx=340;setKeys(false,true,false);
+  for(let t=0;t<60*6&&Game.state==="play";t++)Game.update(DT);
+  const okR=Game.state==="dead"&&(Game.revealCount||0)>0;
+  console.log(`RUSH ${name}: ${Game.state} reveals=${Game.revealCount||0} last=${Game.lastReveal||"-"}`);
+  if(!okR)revealFail.push(name);}
+console.log("RUSH-REVEAL FAILURES:",revealFail.join(",")||"none");
 // solution controller
 function runSolution(i,steps){
  load(i);let jumpHold=0;
@@ -70,4 +88,4 @@ for(let i=0;i<30;i++){const st=runSolution(i,SOLUTIONS[i]||[{to:99999}]);
  console.log(`SOL ${i+1} ${LEVELS[i].name}: ${st} x=${Math.round(Game.player.x)} y=${Math.round(Game.player.y)}`);
  if(st!=="win"&&st!=="betweenLevels")solFail.push(i+1);}
 console.log("SOLUTION FAILURES:",solFail.join(",")||"none");
-process.exit(holdFail.length||solFail.length?1:0);
+process.exit(holdFail.length||revealFail.length||solFail.length?1:0);

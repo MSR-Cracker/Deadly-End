@@ -713,6 +713,36 @@ function drawCracks(x, y, w, h, alpha = 0.7) {
 
 // ================================================================ TRAPS
 // Every trap implements: update(dt,g), solids() -> [rects], kills() -> [rects], draw()
+//
+// Reveal algorithm (speed + distance): a hidden trap stays invisible until
+// the player's predicted time-to-arrival is a short, roughly constant lead
+// time. Reveal distance therefore grows with closing speed
+// (dist = closingSpeed * lead), while activation speed also scales with
+// closing speed, so a rushing player meets a fully lethal trap with too
+// little time to react on first encounter. A player who has learned it can
+// stop, backtrack, brake or hop: the trap still fires in the same place,
+// but harmlessly ahead of / behind them. Slow approaches reveal very late
+// spatially yet with the same reaction window, keeping retries fair.
+function revealInfo(player, targetX, opts = {}) {
+  const cx = player.x + player.w / 2;
+  const dx = targetX - cx;
+  const closing = dx >= 0 ? player.vx : -player.vx; // speed toward the trap
+  const lead = opts.lead ?? 0.2;
+  const minDist = opts.minDist ?? 26;
+  const maxDist = opts.maxDist ?? 130;
+  const dist = clamp(Math.abs(closing) * lead, minDist, maxDist);
+  return {
+    dx, closing, dist,
+    tta: closing > 1 ? Math.abs(dx) / closing : Infinity,
+    // activation multiplier: faster approach => trap springs faster
+    rate: clamp(0.75 + Math.abs(closing) / 260, 0.75, 2.1),
+    near: Math.abs(dx) <= dist && closing > (opts.minSpeed ?? 35),
+  };
+}
+function markReveal(g, name) {
+  g.revealCount = (g.revealCount || 0) + 1;
+  g.lastReveal = name;
+}
 
 class CollapseFloor {
   constructor(rect, trigger, opts = {}) {
@@ -782,15 +812,20 @@ class PopSpikes {
     this.speed = opts.speed ?? 14;
     this.reset();
   }
-  reset() { this.out = 0; this.state = this.trigger ? "idle" : "cycle"; this.t = -this.delay; this.ct = this.phase; }
+  reset() { this.out = 0; this.state = this.trigger ? "idle" : "cycle"; this.t = -this.delay; this.ct = this.phase; this.rate = 1; }
   update(dt, g) {
     if (this.state === "idle") {
-      if (aabb(g.player, this.trigger)) { this.state = "popping"; this.t = -this.delay; }
+      const p = g.player;
+      const info = revealInfo(p, this.x + this.w / 2, { lead: 0.2, minDist: 30, maxDist: 105 });
+      const sameBand = Math.abs((p.y + p.h) - this.y) < 150;
+      if ((aabb(p, this.trigger) && Math.abs(p.vx) < 90) || (info.near && sameBand && p.grounded)) {
+        this.state = "popping"; this.t = -this.delay; this.rate = info.rate; markReveal(g, "pop-spikes");
+      }
     } else if (this.state === "popping") {
       this.t += dt;
       if (this.t >= 0) {
         if (this.out === 0 && Math.abs(g.player.x - this.x) < 460) AudioFX.pop();
-        this.out = clamp(this.out + this.speed * dt, 0, 1);
+        this.out = clamp(this.out + this.speed * this.rate * dt, 0, 1);
       }
     } else if (this.state === "cycle") {
       this.ct += dt;
@@ -1991,13 +2026,18 @@ class FakeDoor {
     this.x = x; this.y = y; this.w = 38; this.h = 64;
     this.reset();
   }
-  reset() { this.sprung = false; this.out = 0; }
+  reset() { this.sprung = false; this.out = 0; this.rate = 1; }
   update(dt, g) {
-    if (!this.sprung && aabb(g.player, R(this.x - 2, this.y, this.w + 4, this.h))) {
-      this.sprung = true;
-      AudioFX.laugh();
+    if (!this.sprung) {
+      const p = g.player;
+      const info = revealInfo(p, this.x + this.w / 2, { lead: 0.19, minDist: 24, maxDist: 92 });
+      const sameBand = Math.abs((p.y + p.h) - (this.y + this.h)) < 90;
+      if (aabb(p, R(this.x - 2, this.y, this.w + 4, this.h)) || (info.near && sameBand && p.grounded)) {
+        this.sprung = true; this.rate = info.rate; markReveal(g, "fake-door");
+        AudioFX.laugh();
+      }
     }
-    if (this.sprung) this.out = clamp(this.out + 16 * dt, 0, 1);
+    if (this.sprung) this.out = clamp(this.out + 16 * this.rate * dt, 0, 1);
   }
   solids() { return []; }
   kills() { return this.out > 0.15 ? [R(this.x - 6, this.y, this.w + 12, this.h)] : []; }
@@ -2149,17 +2189,24 @@ class IceOverhang {
 }
 class Icicle {
   constructor(x, y, floorY = 480, opts = {}) { this.x = x; this.y0 = y; this.floorY = floorY; this.range = opts.range ?? 95; this.bait = opts.bait ?? false; this.shakeTime = opts.shakeTime ?? 0.45; this.reset(); }
-  reset() { this.state = "idle"; this.t = 0; this.y = this.y0; this.vy = 0; }
+  reset() { this.state = "idle"; this.t = 0; this.y = this.y0; this.vy = 0; this.shakeNow = this.shakeTime; }
   update(dt, g) {
     const p = g.player;
     const cx = p.x + p.w / 2;
-    // bait icicles only drop on a player rushing underneath at speed;
-    // stopping or backtracking lets it land harmlessly in front of you.
-    const trigger = this.bait
-      ? (cx > this.x - 195 && cx < this.x - 25 && p.vx > 150 && p.y > this.y0)
-      : (Math.abs(cx - this.x) < this.range && p.y > this.y0);
-    if (this.state === "idle" && trigger) { this.state = "shake"; AudioFX.rumble(); }
-    else if (this.state === "shake") { this.t += dt; if (this.t >= this.shakeTime) { this.state = "fall"; } }
+    // Predicted-intercept reveal: shake starts when time-to-arrival equals
+    // shake + fall time, so a rusher arrives exactly as it lands. Faster
+    // approach => earlier trigger point and shorter shake; stopping or
+    // backtracking lets it land harmlessly in front of you.
+    const fallTime = Math.sqrt(2 * Math.max(60, this.floorY - 64 - this.y0) / 2600);
+    const info = revealInfo(p, this.x, { lead: 1, minDist: 0, maxDist: 9999, minSpeed: this.bait ? 130 : 35 });
+    this.shakeNow = clamp(this.shakeTime * 190 / Math.max(120, Math.abs(p.vx)), 0.13, this.shakeTime);
+    const intercept = p.grounded && info.closing > (this.bait ? 130 : 35) &&
+      info.dx > 0 && info.tta <= this.shakeNow + fallTime && p.y > this.y0;
+    const slowTrigger = !this.bait && Math.abs(cx - this.x) < this.range && p.y > this.y0;
+    if (this.state === "idle" && (intercept || slowTrigger)) {
+      this.state = "shake"; markReveal(g, "icicle"); AudioFX.rumble();
+    }
+    else if (this.state === "shake") { this.t += dt; if (this.t >= this.shakeNow) { this.state = "fall"; } }
     else if (this.state === "fall") {
       this.vy += 2600 * dt; this.y += this.vy * dt;
       if (this.y + 64 >= this.floorY) { this.state = "landed"; this.t = 0; AudioFX.slam(); spawnCrumble(this.x, this.floorY, 10, 30); g.shake(3, 0.14); }
@@ -2220,7 +2267,16 @@ class Avalanche {
   reset() { this.x = -380; this.active = false; this.t = 0; }
   update(dt, g) {
     this.t += dt;
-    if (!this.active && g.player.x > this.triggerX) { this.active = true; AudioFX.rumble(); g.shake(5, 0.4); }
+    if (!this.active) {
+      // Speed-scaled ambush: the faster you cross the line, the closer
+      // behind you the avalanche already is when it reveals itself.
+      const info = revealInfo(g.player, this.triggerX, { lead: 0.22, minDist: 0, maxDist: 110, minSpeed: 60 });
+      if (g.player.x > this.triggerX || (info.dx > 0 && info.near)) {
+        this.active = true;
+        this.x = -380 + clamp((Math.abs(g.player.vx) - 170) * 0.32, 0, 64);
+        markReveal(g, "avalanche"); AudioFX.rumble(); g.shake(5, 0.4);
+      }
+    }
     if (this.active) {
       this.x += this.speed * dt;
       if (Math.random() < dt * 30) spawnParticle(this.x + rand(180, 320), this.floorY - rand(0, 60), rand(-40, 40), rand(-90, -20), rand(2, 5), 0.8, "#eaf7ff", true);
@@ -2284,10 +2340,17 @@ class GravityZone {
 
 class CoinTrap {
   constructor(x, y) { this.x = x; this.y = y; this.reset(); }
-  reset() { this.sprung = false; this.t = 0; }
+  reset() { this.sprung = false; this.t = 0; this.rate = 1; }
   update(dt, g) {
-    if (!this.sprung && aabb(g.player, R(this.x - 16, this.y - 16, 32, 32))) { this.sprung = true; AudioFX.laugh(); }
-    if (this.sprung) this.t += dt;
+    if (!this.sprung) {
+      const p = g.player;
+      const info = revealInfo(p, this.x, { lead: 0.17, minDist: 22, maxDist: 82 });
+      const sameBand = Math.abs((p.y + p.h / 2) - this.y) < 80;
+      if (aabb(p, R(this.x - 16, this.y - 16, 32, 32)) || (info.near && sameBand && p.grounded)) {
+        this.sprung = true; this.rate = info.rate; markReveal(g, "coin"); AudioFX.laugh();
+      }
+    }
+    if (this.sprung) this.t += dt * this.rate;
   }
   solids() { return []; }
   kills() { return this.sprung && this.t > 0.12 && this.t < 0.8 ? [R(this.x - 20, this.y - 24, 40, 48)] : []; }
@@ -2316,17 +2379,26 @@ class Snowball {
 
 
 // ---- NEW Mode-2 mechanics (invented for Frozen, not reskins) ----
-class SpeedGate { // invisible speed window: nothing shows until it catches you
-  constructor(x,y,min,max){this.x=x;this.y=y;this.min=min;this.max=max;this.t=0;this.passed=false;this.sprung=false;}
+class SpeedGate { // invisible speed window: shards erupt at the last moment
+  constructor(x,y,min,max){this.x=x;this.y=y;this.min=min;this.max=max;this.t=0;this.passed=false;this.sprung=false;this.revealT=0;}
   update(dt,g){this.t+=dt;const p=g.player,cx=p.x+p.w/2;
+    if(this.sprung)this.revealT=Math.min(1,this.revealT+dt*7);
+    if(!this.passed&&!this.sprung){
+      // Reveal only when arrival is ~0.16s away AND current speed would
+      // fail the window; braking/speeding into the window in time saves you.
+      const info=revealInfo(p,this.x,{lead:0.16,minDist:22,maxDist:88});
+      const sp=Math.abs(p.vx);
+      if(info.near&&p.y+p.h>this.y-190&&(sp<this.min||sp>this.max)){
+        this.sprung=true;markReveal(g,"speed-gate");AudioFX.rumble();}
+    }
     if(!this.passed&&cx>this.x+16)this.passed=true;}
   solids(){return[];}
   kills(){return[];}
   check(g){const p=g.player,cx=p.x+p.w/2;
     if(!this.passed&&Math.abs(cx-this.x)<10&&p.y+p.h>this.y-190){
-      const sp=Math.abs(p.vx); if(sp<this.min||sp>this.max){this.sprung=true;return true;}} return false;}
+      const sp=Math.abs(p.vx); if(sp<this.min||sp>this.max){if(!this.sprung)markReveal(g,"speed-gate");this.sprung=true;return true;}} return false;}
   draw(){if(!this.sprung)return; // ice shards erupt only on trigger
-    drawSpikesSprite(this.x-34,this.y,68,150,150,"up");}
+    drawSpikesSprite(this.x-34,this.y,68,150,150*Math.max(0.25,this.revealT),"up");}
 }
 class BrakePad { // deep snow drift: kills momentum fast, looks like plain snow
   constructor(rect){this.rect={...rect,kind:"snow"};}
@@ -2388,7 +2460,12 @@ class GrowingSnowball { // rolls at you, grows; jump it late = too big
   constructor(x,y,opts={}){this.x0=x;this.y=y;this.speed=opts.speed??190;this.triggerX=opts.triggerX??200;this.reset();}
   reset(){this.x=this.x0;this.r=22;this.active=false;this.t=0;}
   update(dt,g){this.t+=dt;const p=g.player;
-    if(!this.active&&p.x>this.triggerX)this.active=true;
+    if(!this.active){
+      // Reveal distance scales with approach speed: rushing wakes it from
+      // farther away, already rolling and growing toward you.
+      const info=revealInfo(p,this.x0,{lead:0.85,minDist:240,maxDist:560,minSpeed:50});
+      if(p.x>this.triggerX&&(info.near||p.x>this.x0-240)){this.active=true;markReveal(g,"snowball");}
+    }
     if(this.active){this.x-=this.speed*dt;this.r=Math.min(58,this.r+dt*7);}}
   solids(){return[];}
   kills(){return this.active?[R(this.x-this.r*0.8,this.y-this.r*1.7,this.r*1.6,this.r*1.7)]:[];}
@@ -2399,17 +2476,19 @@ class GrowingSnowball { // rolls at you, grows; jump it late = too big
 }
 class MirrorIce { // reflection shows fake spikes; real ones pop behind you
   constructor(x,y,w){this.x=x;this.y=y;this.w=w;this.reset();}
-  reset(){this.sprung=false;this.t=0;}
+  reset(){this.sprung=false;this.t=0;this.rate=1;this.killW=this.w*0.5;}
   update(dt,g){const p=g.player;
-    if(!this.sprung&&p.x+p.w/2>this.x+this.w*0.55){this.sprung=true;AudioFX.laugh();}
-    if(this.sprung)this.t+=dt;}
+    const info=revealInfo(p,this.x+this.w*0.55,{lead:0.18,minDist:24,maxDist:90});
+    if(!this.sprung&&(p.x+p.w/2>this.x+this.w*0.55||(info.near&&p.grounded))){
+      this.sprung=true;this.rate=info.rate;this.killW=clamp(p.x-this.x-12,0,this.w*0.5);markReveal(g,"mirror");AudioFX.laugh();}
+    if(this.sprung)this.t+=dt*this.rate;}
   solids(){return[];}
-  kills(){return this.sprung&&this.t>0.1?[R(this.x,this.y-44,this.w*0.5,44)]:[];}
+  kills(){return this.sprung&&this.t>0.1&&this.killW>8?[R(this.x,this.y-44,this.killW,44)]:[];}
   draw(){ctx.save(); // fake reflection lies flat ON the ice surface only
     ctx.beginPath();ctx.rect(this.x+this.w*0.55,this.y+2,this.w*0.45,16);ctx.clip();
     ctx.globalAlpha=0.22;
     drawSpikesSprite(this.x+this.w*0.55,this.y+18,this.w*0.45,-18,18,"down");ctx.restore();
-    if(this.sprung)drawSpikesSprite(this.x,this.y,this.w*0.5,44,44*clamp(this.t/0.1,0,1),"up");}
+    if(this.sprung&&this.killW>8)drawSpikesSprite(this.x,this.y,this.killW,44,44*clamp(this.t/0.1,0,1),"up");}
 }
 class GustWind { // timed gusts with warning snow
   constructor(rect,dir=-1,force=620,period=3.2){this.rect=rect;this.dir=dir;this.force=force;this.period=period;this.t=0;}
@@ -2444,13 +2523,17 @@ class ThawGate { // stand on frozen button to thaw; icicles punish standing stil
 }
 class SpeedSpikes { // pop only if you cross fast (punish rushing) or slow (punish waiting)
   constructor(x,y,w,mode="fast",thresh=240){this.x=x;this.y=y;this.w=w;this.mode=mode;this.thresh=thresh;this.reset();}
-  reset(){this.sprung=false;this.t=0;}
+  reset(){this.sprung=false;this.t=0;this.rate=1;}
   update(dt,g){const p=g.player,cx=p.x+p.w/2;
-    if(!this.sprung&&cx>this.x-70&&cx<this.x+6){
+    if(!this.sprung&&cx<this.x+6){
       const sp=Math.abs(p.vx);
-      if(p.grounded&&((this.mode==="fast"&&sp>this.thresh)||(this.mode==="slow"&&sp<this.thresh))){
-        this.sprung=true;AudioFX.rumble();}}
-    if(this.sprung)this.t+=dt;}
+      // fast mode: reveal at speed*lead; slow mode: reveal only very close
+      const info=revealInfo(p,this.x,{lead:this.mode==="fast"?0.2:0.12,
+        minDist:this.mode==="fast"?30:18,maxDist:this.mode==="fast"?105:46,minSpeed:20});
+      const wrongSpeed=(this.mode==="fast"&&sp>this.thresh)||(this.mode==="slow"&&sp<this.thresh);
+      if(p.grounded&&wrongSpeed&&(info.near||cx>this.x-26)){
+        this.sprung=true;this.rate=info.rate;markReveal(g,"speed-spikes");AudioFX.rumble();}}
+    if(this.sprung)this.t+=dt*this.rate;}
   solids(){return[];}
   kills(){if(!(this.sprung&&this.t>0.08))return[];
     return this.y<=60?[R(this.x,this.y,this.w,46)]:[R(this.x,this.y-46,this.w,46)];}
@@ -2670,6 +2753,7 @@ const Game = {
     this.level.w = this.level.w || W;
     this.level.h = this.level.h || H;
     this.camX = 0; this.camY = Math.max(0, this.level.h - H); this.freezeT = 0;
+    this.revealCount = 0; this.lastReveal = null;
     this.gravDir = 1;
     this.spawnPlayer();
     stains = [];
