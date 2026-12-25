@@ -248,12 +248,6 @@ const MODE_TEXT = {
 function mode2Unlocked(){ try{ const d1=JSON.parse(localStorage.getItem("de_done"))||{}; return !!d1[29]; }catch{return false} }
 function refreshModeUI(){
   document.body.classList.toggle("mode-frozen", MODE===2);
-  for(const m of [1,2]){ const b=document.getElementById("mode-btn-"+m); if(!b)continue;
-    b.classList.toggle("active", MODE===m);
-    const locked = m===2 && !mode2Unlocked();
-    b.classList.toggle("locked", locked); b.setAttribute("aria-pressed", MODE===m?"true":"false");
-    const nm=b.querySelector(".mode-card-name"); if(nm)nm.textContent=t(m===1?"mode1Name":"mode2Name");
-    const sub=b.querySelector(".mode-card-sub"); if(sub)sub.textContent=locked?t("modeLocked"):(m===1?"30 🔥":"30 ❄"); }
   const ml=document.querySelector(".map-mode-label"); if(ml)ml.textContent=t("modeLabel");
   const nb=document.getElementById("end-next-btn");
   if(nb) nb.classList.toggle("hidden", MODE!==1);
@@ -4479,8 +4473,8 @@ function buildMap(worldIdx) {
   const base = mapWorld * 10;
   document.getElementById("world-label").textContent = t("world", { n: mapWorld + 1 });
   document.getElementById("world-name").textContent = t(WORLD_KEYS[mapWorld]);
-  document.getElementById("world-prev").disabled = mapWorld === 0;
-  document.getElementById("world-next").disabled = mapWorld === 2;
+  document.getElementById("world-prev").disabled = MODE === 1 && mapWorld === 0;
+  document.getElementById("world-next").disabled = (MODE === 2 && mapWorld === 2) || (MODE === 1 && mapWorld === 2 && !mode2Unlocked());
   let cleared = 0;
   for (let i = 0; i < 10; i++) if (done[base + i]) cleared++;
   document.getElementById("map-cleared").textContent = t("cleared", { n: cleared });
@@ -4675,13 +4669,9 @@ function showEnd() {
 }
 
 // PLAY opens the world map; pick a level door there to start
-for (const m of [1,2]) { const b=document.getElementById("mode-btn-"+m);
-  if (b) b.addEventListener("click", () => { AudioFX.init();
-    if (m===2 && !mode2Unlocked()) { AudioFX.click(); return; }
-    setMode(m); AudioFX.click(); }); }
 const endNextBtn=document.getElementById("end-next-btn");
 if (endNextBtn) endNextBtn.addEventListener("click", () => { AudioFX.whoosh(); setMode(2); showMap(); });
-document.getElementById("play-btn").addEventListener("click", () => { if (IS_TOUCH) enterFullscreen(); showMap(); });
+document.getElementById("play-btn").addEventListener("click", () => { if (IS_TOUCH) enterFullscreen(); setMode(mode2Unlocked() ? 2 : 1); showMap(); });
 document.getElementById("install-btn")?.addEventListener("click", async () => {
   AudioFX.init(); AudioFX.click();
   if (deferredInstall) {
@@ -4700,8 +4690,12 @@ document.getElementById("map-settings").addEventListener("click", () => showSett
 // Map screen is dir=ltr always, so next slides left / prev slides right in every language.
 let mapSliding = false;
 function slideMap(delta) {
+  if (mapSliding) return;
+  // story continues across regions: volcano world 3 -> ice world 1 (once unlocked), and back
+  if (delta > 0 && MODE === 1 && mapWorld === 2) { if (!mode2Unlocked()) return; setMode(2); mapWorld = 0; buildMap(0); return; }
+  if (delta < 0 && MODE === 2 && mapWorld === 0) { setMode(1); mapWorld = 2; buildMap(2); return; }
   const target = clamp(mapWorld + delta, 0, 2);
-  if (mapSliding || target === mapWorld) return;
+  if (target === mapWorld) return;
   const viewport = document.getElementById("map-viewport");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!viewport || reduced || typeof viewport.animate !== "function") { buildMap(target); return; }
@@ -4750,8 +4744,8 @@ function slideMap(delta) {
     clone.remove();
     viewport.classList.remove("sliding");
     mapSliding = false;
-    prevBtn.disabled = mapWorld === 0;
-    nextBtn.disabled = mapWorld === 2;
+    prevBtn.disabled = MODE === 1 && mapWorld === 0;
+    nextBtn.disabled = (MODE === 2 && mapWorld === 2) || (MODE === 1 && mapWorld === 2 && !mode2Unlocked());
   };
   if (out && out.finished && out.finished.then) out.finished.then(finish).catch(finish);
   else setTimeout(finish, dur + 30);
