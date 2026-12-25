@@ -182,56 +182,56 @@ const LANGS = [
 ];
 const I18N = {
   en: { subtitle:"every level is lying to you.", play:"PLAY", map:"MAP", settings:"SETTINGS", back:"BACK", backToMenu:"BACK TO MENU",
-    world:"WORLD {n}", world1:"FROZEN LAKE", world2:"ICE CAVE", world3:"STORM PEAK", cleared:"{n}/10 cleared", totalDeaths:"total deaths", deathsLabel:"DEATHS", current:"YOU ARE HERE", nextWorld:"NEXT WORLD", prevWorld:"PREV WORLD", volume:"Volume", muteDesc:"Mute all audio output",
+    world:"CHAPTER {n}", world1:"FROZEN LAKE", world2:"ICE CAVE", world3:"STORM PEAK", cleared:"{n}/10 cleared", totalDeaths:"total deaths", deathsLabel:"DEATHS", current:"YOU ARE HERE", nextWorld:"NEXT CHAPTER", prevWorld:"PREV CHAPTER", volume:"Volume", muteDesc:"Mute all audio output",
     master:"Master", music:"Music", sfx:"Effects", muteAll:"Mute all", language:"Language",
     resetProgress:"Reset progress", resetSure:"Sure? Tap again", restart:"restart", pause:"PAUSED", resume:"RESUME", reviveHint:"press anywhere to come back to life", rotate:"rotate your phone for a bigger view",
     installApp:"INSTALL APP", installHint:"Install it and the browser bar disappears for good.", installIos:"Tap Share, then Add to Home Screen — no browser bar.", modeBadge:"YOU ESCAPED THE ICE", modeName:"Frozen End", modeLabel:"FROZEN END", endTitle:"YOU ESCAPED THE ICE!", endSub:"Another door is still locked out there...", endLevels:"LEVELS", endDeaths:"DEATHS", endTime:"PLAY TIME", endNextMode:"FROZEN END", endNextSoon:"Another door is still locked...", replayFinal:"REPLAY LEVEL 30", skipHint:"press anywhere to skip", fineNext:"FINE. NEXT.", what:"WHAT?!",
     controlsLayout:"Controls layout", layoutMoveLeft:"Move left · Jump right", layoutJumpLeft:"Jump left · Move right",
     death:["OUCH.","LOL.","SKILL ISSUE.","SO CLOSE.","AGAIN?","PERFECTLY PLANNED.","YOU FELL FOR IT.","THE DEVIL LAUGHS.","CLASSIC.","WHO PUT THAT THERE?","OOPS.","TRY WALKING SLOWER.","THAT ONE'S ON YOU.","HE-HE.","NICE ONE."], },
   ar: { subtitle:"كل مرحلة هتضحك عليك وتوقعك.", play:"العب", map:"الخريطة", settings:"الإعدادات", back:"ارجع", backToMenu:"ارجع للقائمة",
-    world:"العالم {n}", world1:"البحيرة المتجمدة", world2:"كهف الجليد", world3:"قمة العاصفة", cleared:"خلّصت {n} من 10", totalDeaths:"كل مرات الموت", deathsLabel:"مرات الموت", current:"إنت هنا", nextWorld:"العالم اللي بعده", prevWorld:"العالم اللي قبله", volume:"الصوت", muteDesc:"اقفل الصوت كله",
+    world:"الفصل {n}", world1:"البحيرة المتجمدة", world2:"كهف الجليد", world3:"قمة العاصفة", cleared:"خلّصت {n} من 10", totalDeaths:"كل مرات الموت", deathsLabel:"مرات الموت", current:"إنت هنا", nextWorld:"الفصل اللي بعده", prevWorld:"الفصل اللي قبله", volume:"الصوت", muteDesc:"اقفل الصوت كله",
     master:"الصوت كله", music:"الموسيقى", sfx:"المؤثرات", muteAll:"كتم الصوت", language:"اللغة",
     resetProgress:"امسح تقدّمي", resetSure:"متأكد؟ دوس تاني", restart:"من الأول", pause:"وقفنا شوية", resume:"كمّل لعب", reviveHint:"دوس في أي حتة عشان ترجع تعيش", rotate:"لف موبايلك عشان تشوف أحسن",
     installApp:"ثبّت اللعبة", installHint:"ثبّتها وشريط المتصفح هيختفي على طول.", installIos:"دوس مشاركة وبعدين إضافة للشاشة الرئيسية — من غير شريط متصفح.", modeBadge:"نجوت من التلج", modeName:"النهاية المتجمدة", modeLabel:"النهاية المتجمدة", endTitle:"نجوت من التلج!", endSub:"لسه في باب تاني مقفول بره...", endLevels:"المراحل", endDeaths:"مرات الموت", endTime:"وقت اللعب", endNextMode:"FROZEN END", endNextSoon:"لسه في باب تاني مقفول...", replayFinal:"عيد المرحلة 30", skipHint:"دوس في أي حتة عشان تعدّي", fineNext:"ماشي... اللي بعده", what:"إيه ده؟!",
     controlsLayout:"اتجاه أزرار التحكم", layoutMoveLeft:"الحركة شمال · النط يمين", layoutJumpLeft:"النط شمال · الحركة يمين",
     death:["آييي.","هههه، وقعت.","دي مش غلطة اللعبة.","كنت قريب أوي.","تاني؟ بجد؟","كل حاجة كانت مترتبة.","أكلت الطُعم.","الشيطان ميت ضحك.","حركة كلاسيكية.","مين حط دي هنا؟","أووبس.","امشِ على مهلك شوية.","دي عليك إنت.","هي هي هي.","حلوة... بس مت."], },
   de: { subtitle:"jedes Level lügt dich an.", play:"SPIELEN", map:"KARTE", settings:"EINSTELLUNGEN", back:"ZURÜCK", backToMenu:"ZUM MENÜ",
-    world:"WELT {n}", world1:"DIE GRUBEN", world2:"DIE STACHELN", world3:"DAS ENDE", cleared:"{n}/10 geschafft", totalDeaths:"Tode gesamt", deathsLabel:"TODE", current:"DU BIST HIER", nextWorld:"NÄCHSTE WELT", prevWorld:"VORIGE WELT", volume:"Lautstärke", muteDesc:"Gesamten Ton stummschalten",
+    world:"KAPITEL {n}", world1:"DIE GRUBEN", world2:"DIE STACHELN", world3:"DAS ENDE", cleared:"{n}/10 geschafft", totalDeaths:"Tode gesamt", deathsLabel:"TODE", current:"DU BIST HIER", nextWorld:"NÄCHSTES KAPITEL", prevWorld:"VORIGES KAPITEL", volume:"Lautstärke", muteDesc:"Gesamten Ton stummschalten",
     master:"Gesamt", music:"Musik", sfx:"Effekte", muteAll:"Alles stumm", language:"Sprache",
     resetProgress:"Fortschritt löschen", resetSure:"Sicher? Nochmal tippen", restart:"Neustart", pause:"PAUSE", resume:"WEITER", reviveHint:"Tippe irgendwo, um wieder ins Leben zu kommen", rotate:"Drehe dein Handy für mehr Sicht",
     installApp:"APP INSTALLIEREN", installHint:"Installiere sie und die Browserleiste verschwindet für immer.", installIos:"Tippe auf Teilen, dann Zum Home-Bildschirm — ohne Browserleiste.", modeBadge:"GESCHAFFT", modeName:"Vulkanlava", modeLabel:"VULKANLAVA", endTitle:"VULKANLAVA GESCHAFFT!", endSub:"Das war der erste Modus.", endLevels:"LEVEL", endDeaths:"TODE", endTime:"SPIELZEIT", endNextMode:"FROZEN END", endNextSoon:"Kommt bald. Ruh dich aus, solange du kannst.", replayFinal:"LEVEL 30 NOCHMAL", skipHint:"Tippe irgendwo zum Überspringen", fineNext:"GUT. WEITER.", what:"WAS?!",
     controlsLayout:"Steuerung", layoutMoveLeft:"Bewegen links · Springen rechts", layoutJumpLeft:"Springen links · Bewegen rechts",
     death:["AUTSCH.","LOL.","SKILL-PROBLEM.","SO KNAPP.","SCHON WIEDER?","PERFEKT GEPLANT.","REINGEFALLEN.","DER TEUFEL LACHT.","KLASSIKER.","WER WAR DAS?","UPS.","GEH LANGSAMER.","DEINE SCHULD.","HE-HE.","NETT."], },
   es: { subtitle:"cada nivel te está mintiendo.", play:"JUGAR", map:"MAPA", settings:"AJUSTES", back:"ATRÁS", backToMenu:"AL MENÚ",
-    world:"MUNDO {n}", world1:"LOS POZOS", world2:"LOS PINCHOS", world3:"EL FIN", cleared:"{n}/10 completados", totalDeaths:"muertes totales", deathsLabel:"MUERTES", current:"ESTÁS AQUÍ", nextWorld:"SIGUIENTE MUNDO", prevWorld:"MUNDO ANTERIOR", volume:"Volumen", muteDesc:"Silenciar todo el audio",
+    world:"CAPÍTULO {n}", world1:"LOS POZOS", world2:"LOS PINCHOS", world3:"EL FIN", cleared:"{n}/10 completados", totalDeaths:"muertes totales", deathsLabel:"MUERTES", current:"ESTÁS AQUÍ", nextWorld:"SIGUIENTE CAPÍTULO", prevWorld:"CAPÍTULO ANTERIOR", volume:"Volumen", muteDesc:"Silenciar todo el audio",
     master:"General", music:"Música", sfx:"Efectos", muteAll:"Silenciar todo", language:"Idioma",
     resetProgress:"Borrar progreso", resetSure:"¿Seguro? Toca otra vez", restart:"REINICIAR", pause:"PAUSA", resume:"SEGUIR", reviveHint:"pulsa en cualquier parte para volver a la vida", rotate:"gira tu teléfono para ver mejor",
     installApp:"INSTALAR APP", installHint:"Instálala y la barra del navegador desaparece para siempre.", installIos:"Toca Compartir y luego Añadir a pantalla de inicio, sin barra.", modeBadge:"COMPLETADO", modeName:"Lava Volcánica", modeLabel:"LAVA VOLCÁNICA", endTitle:"¡LAVA VOLCÁNICA COMPLETADA!", endSub:"...", endLevels:"NIVELES", endDeaths:"MUERTES", endTime:"TIEMPO DE JUEGO", endNextMode:"FROZEN END", endNextSoon:"Muy pronto. Descansa mientras puedas.", replayFinal:"REPETIR NIVEL 30", skipHint:"pulsa en cualquier parte para saltar", fineNext:"BIEN. SIGUIENTE.", what:"¿¡QUÉ?!",
     controlsLayout:"Controles", layoutMoveLeft:"Mover izquierda · Saltar derecha", layoutJumpLeft:"Saltar izquierda · Mover derecha",
     death:["AY.","JAJA.","FALTA DE HABILIDAD.","CASI.","¿OTRA VEZ?","PERFECTAMENTE PLANEADO.","CAÍSTE.","EL DIABLO SE RÍE.","CLÁSICO.","¿QUIÉN PUSO ESO?","UPS.","CAMINA MÁS DESPACIO.","ESA ES TUYA.","JE-JE.","BUENA."], },
   ru: { subtitle:"каждый уровень тебе врёт.", play:"ИГРАТЬ", map:"КАРТА", settings:"НАСТРОЙКИ", back:"НАЗАД", backToMenu:"В МЕНЮ",
-    world:"МИР {n}", world1:"ЯМЫ", world2:"ШИПЫ", world3:"КОНЕЦ", cleared:"пройдено {n}/10", totalDeaths:"всего смертей", deathsLabel:"СМЕРТЕЙ", current:"ТЫ ЗДЕСЬ", nextWorld:"СЛЕДУЮЩИЙ МИР", prevWorld:"ПРЕДЫДУЩИЙ МИР", volume:"Громкость", muteDesc:"Выключить весь звук",
+    world:"ГЛАВА {n}", world1:"ЯМЫ", world2:"ШИПЫ", world3:"КОНЕЦ", cleared:"пройдено {n}/10", totalDeaths:"всего смертей", deathsLabel:"СМЕРТЕЙ", current:"ТЫ ЗДЕСЬ", nextWorld:"СЛЕДУЮЩАЯ ГЛАВА", prevWorld:"ПРЕДЫДУЩАЯ ГЛАВА", volume:"Громкость", muteDesc:"Выключить весь звук",
     master:"Общая", music:"Музыка", sfx:"Эффекты", muteAll:"Выключить звук", language:"Язык",
     resetProgress:"Сбросить прогресс", resetSure:"Уверен? Нажми ещё раз", restart:"заново", pause:"ПАУЗА", resume:"ПРОДОЛЖИТЬ", reviveHint:"нажми в любом месте, чтобы вернуться к жизни", rotate:"поверни телефон для большего обзора",
     installApp:"УСТАНОВИТЬ", installHint:"Установи игру — и панель браузера исчезнет навсегда.", installIos:"Нажми Поделиться, затем На экран Домой — без панели браузера.", modeBadge:"ПРОЙДЕН", modeName:"Вулканическая лава", modeLabel:"ВУЛКАНИЧЕСКАЯ ЛАВА", endTitle:"ВУЛКАНИЧЕСКАЯ ЛАВА ПРОЙДЕНА!", endSub:"...", endLevels:"УРОВНИ", endDeaths:"СМЕРТЕЙ", endTime:"ВРЕМЯ ИГРЫ", endNextMode:"FROZEN END", endNextSoon:"Скоро. Отдохни, пока можно.", replayFinal:"ЕЩЁ РАЗ УРОВЕНЬ 30", skipHint:"нажми в любом месте, чтобы пропустить", fineNext:"ЛАДНО. ДАЛЬШЕ.", what:"ЧТО?!",
     controlsLayout:"Управление", layoutMoveLeft:"Движение слева · Прыжок справа", layoutJumpLeft:"Прыжок слева · Движение справа",
     death:["АЙ.","ХА.","ПРОБЛЕМА СКИЛЛА.","ТАК БЛИЗКО.","ОПЯТЬ?","ИДЕАЛЬНЫЙ ПЛАН.","ПОПАЛСЯ.","ДЬЯВОЛ СМЕЁТСЯ.","КЛАССИКА.","КТО ЭТО ПОСТАВИЛ?","УПС.","ИДИ МЕДЛЕННЕЕ.","ЭТО ТВОЯ ВИНА.","ХИ-ХИ.","НЕПЛОХО."], },
   id: { subtitle:"setiap level membohongimu.", play:"MAIN", map:"PETA", settings:"PENGATURAN", back:"KEMBALI", backToMenu:"KE MENU",
-    world:"DUNIA {n}", world1:"LUBANG", world2:"DURI", world3:"AKHIR", cleared:"{n}/10 selesai", totalDeaths:"total kematian", deathsLabel:"KEMATIAN", current:"KAMU DI SINI", nextWorld:"DUNIA BERIKUTNYA", prevWorld:"DUNIA SEBELUMNYA", volume:"Volume", muteDesc:"Bisukan semua audio",
+    world:"BAB {n}", world1:"LUBANG", world2:"DURI", world3:"AKHIR", cleared:"{n}/10 selesai", totalDeaths:"total kematian", deathsLabel:"KEMATIAN", current:"KAMU DI SINI", nextWorld:"BAB BERIKUTNYA", prevWorld:"BAB SEBELUMNYA", volume:"Volume", muteDesc:"Bisukan semua audio",
     master:"Utama", music:"Musik", sfx:"Efek", muteAll:"Bisukan semua", language:"Bahasa",
     resetProgress:"Reset progres", resetSure:"Yakin? Ketuk lagi", restart:"ULANGI", pause:"JEDA", resume:"LANJUT", reviveHint:"tekan di mana saja untuk hidup lagi", rotate:"putar ponselmu untuk tampilan lebih besar",
     installApp:"PASANG APLIKASI", installHint:"Pasang dan bilah browser hilang selamanya.", installIos:"Ketuk Bagikan, lalu Tambah ke Layar Utama — tanpa bilah browser.", modeBadge:"SELESAI", modeName:"Lava Vulkanik", modeLabel:"LAVA VULKANIK", endTitle:"LAVA VULKANIK SELESAI!", endSub:"...", endLevels:"LEVEL", endDeaths:"KEMATIAN", endTime:"WAKTU MAIN", endNextMode:"FROZEN END", endNextSoon:"Segera hadir. Istirahatlah selagi bisa.", replayFinal:"ULANGI LEVEL 30", skipHint:"tekan di mana saja untuk melewati", fineNext:"BAIK. LANJUT.", what:"APA?!",
     controlsLayout:"Tata letak kontrol", layoutMoveLeft:"Gerak kiri · Lompat kanan", layoutJumpLeft:"Lompat kiri · Gerak kanan",
     death:["ADUH.","WKWK.","MASALAH SKILL.","NYARIS.","LAGI?","TERENCANA SEMPURNA.","KENA JEBAKAN.","IBLIS TERTAWA.","KLASIK.","SIAPA TARUH ITU?","UPS.","JALAN LEBIH PELAN.","ITU SALAHMU.","HE-HE.","BAGUS."], },
   zh: { subtitle:"每一关都在骗你。", play:"开始", map:"地图", settings:"设置", back:"返回", backToMenu:"返回菜单",
-    world:"世界 {n}", world1:"陷阱坑", world2:"尖刺", world3:"终点", cleared:"已完成 {n}/10", totalDeaths:"总死亡次数", deathsLabel:"死亡", current:"你在这里", nextWorld:"下一世界", prevWorld:"上一世界", volume:"音量", muteDesc:"静音所有音频",
+    world:"第 {n} 章", world1:"陷阱坑", world2:"尖刺", world3:"终点", cleared:"已完成 {n}/10", totalDeaths:"总死亡次数", deathsLabel:"死亡", current:"你在这里", nextWorld:"下一章", prevWorld:"上一章", volume:"音量", muteDesc:"静音所有音频",
     master:"主音量", music:"音乐", sfx:"音效", muteAll:"全部静音", language:"语言",
     resetProgress:"重置进度", resetSure:"确定？再点一次", restart:"重开", pause:"暂停", resume:"继续", reviveHint:"点击任意位置复活", rotate:"旋转手机以获得更大画面",
     installApp:"安装应用", installHint:"安装后浏览器地址栏将永久消失。", installIos:"点击分享，然后添加到主屏幕——没有地址栏。", modeBadge:"已完成", modeName:"火山熔岩", modeLabel:"火山熔岩", endTitle:"火山熔岩完成！", endSub:"...", endLevels:"关卡", endDeaths:"死亡次数", endTime:"游戏时间", endNextMode:"FROZEN END", endNextSoon:"即将推出。趁现在好好休息。", replayFinal:"重玩第 30 关", skipHint:"点击任意位置跳过", fineNext:"好吧。下一关。", what:"什么？！",
     controlsLayout:"控制布局", layoutMoveLeft:"移动在左 · 跳跃在右", layoutJumpLeft:"跳跃在左 · 移动在右",
     death:["哎哟。","哈哈。","技术问题。","差一点。","又来？","计划完美。","上当了。","恶魔在笑。","经典。","谁放的？","哎呀。","走慢点。","这怪你。","嘿嘿。","不错。"], },
   tr: { subtitle:"her bölüm sana yalan söylüyor.", play:"OYNA", map:"HARİTA", settings:"AYARLAR", back:"GERİ", backToMenu:"MENÜYE DÖN",
-    world:"DÜNYA {n}", world1:"ÇUKURLAR", world2:"DİKENLER", world3:"SON", cleared:"{n}/10 tamamlandı", totalDeaths:"toplam ölüm", deathsLabel:"ÖLÜM", current:"BURADASIN", nextWorld:"SONRAKİ DÜNYA", prevWorld:"ÖNCEKİ DÜNYA", volume:"Ses", muteDesc:"Tüm sesi kapat",
+    world:"BÖLÜM {n}", world1:"ÇUKURLAR", world2:"DİKENLER", world3:"SON", cleared:"{n}/10 tamamlandı", totalDeaths:"toplam ölüm", deathsLabel:"ÖLÜM", current:"BURADASIN", nextWorld:"SONRAKİ BÖLÜM", prevWorld:"ÖNCEKİ BÖLÜM", volume:"Ses", muteDesc:"Tüm sesi kapat",
     master:"Ana Ses", music:"Müzik", sfx:"Efektler", muteAll:"Hepsini sessize al", language:"Dil",
     resetProgress:"İlerlemeyi sıfırla", resetSure:"Emin misin? Tekrar dokun", restart:"yeniden", pause:"DURAKLATILDI", resume:"DEVAM", reviveHint:"hayata dönmek için herhangi bir yere bas", rotate:"daha büyük görünüm için telefonunu çevir",
     installApp:"UYGULAMAYI KUR", installHint:"Kur ve tarayıcı çubuğu sonsuza dek kaybolsun.", installIos:"Paylaş, sonra Ana Ekrana Ekle — tarayıcı çubuğu olmadan.", modeBadge:"TAMAMLANDI", modeName:"Volkanik Lav", modeLabel:"VOLKANİK LAV", endTitle:"VOLKANİK LAV TAMAMLANDI!", endSub:"...", endLevels:"BÖLÜMLER", endDeaths:"ÖLÜM", endTime:"OYUN SÜRESİ", endNextMode:"FROZEN END", endNextSoon:"Çok yakında. Fırsatın varken dinlen.", replayFinal:"30. BÖLÜMÜ TEKRARLA", skipHint:"geçmek için herhangi bir yere bas", fineNext:"PEKİ. SIRADAKİ.", what:"NE?!",
@@ -4471,14 +4471,17 @@ function buildMap(worldIdx) {
   const unlocked = unlockedUpTo();
   const current = Math.min(unlocked, LEVELS.length - 1);
   const base = mapWorld * 10;
-  document.getElementById("world-label").textContent = t("world", { n: mapWorld + 1 });
+  document.getElementById("world-label").textContent = curLang==="ar" ? "الفصل " + ["الأول","الثاني","الثالث"][mapWorld] : t("world", { n: mapWorld + 1 });
   document.getElementById("world-name").textContent = t(WORLD_KEYS[mapWorld]);
   document.getElementById("world-prev").disabled = MODE === 1 && mapWorld === 0;
   document.getElementById("world-next").disabled = (MODE === 2 && mapWorld === 2) || (MODE === 1 && mapWorld === 2 && !mode2Unlocked());
   { const nt=document.getElementById("world-next-thumb"), pt=document.getElementById("world-prev-thumb");
-    const dest=(m,w)=>"assets/"+(m===2?"ice-map-bg-":"lava-map-bg-")+(w+1)+".webp";
-    if(nt) nt.src = mapWorld<2 ? dest(MODE,mapWorld+1) : dest(2,0);
-    if(pt) pt.src = mapWorld>0 ? dest(MODE,mapWorld-1) : dest(1,2); }
+    const nb=document.getElementById("world-next"), nl=document.getElementById("world-next-label");
+    const iceEntry = MODE===1 && mapWorld===2;
+    if(pt) pt.style.display="none";
+    if(nt){ nt.style.display=iceEntry?"":"none"; if(iceEntry) nt.src="assets/ice-map-bg-1.webp"; }
+    if(nb) nb.classList.toggle("ice-entry", iceEntry);
+    if(nl) nl.textContent = iceEntry ? t("mode2Name") : t("nextWorld"); }
   let cleared = 0;
   for (let i = 0; i < 10; i++) if (done[base + i]) cleared++;
   document.getElementById("map-cleared").textContent = t("cleared", { n: cleared });
