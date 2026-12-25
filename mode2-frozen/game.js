@@ -2179,11 +2179,12 @@ class IceOverhang {
     const x = this.x - this.w / 2;
     if (!drawTiledSprite(SPRITES["plat-ice"], x, -34, this.w, 64, 64))
       drawStoneRect(x, -34, this.w, 64);
-    // stubby frozen drips along the underside (architecture, not traps)
-    ctx.fillStyle = "rgba(190,232,255,.9)";
-    for (let i = 0; i < 6; i++) {
-      const dx = x + 16 + i * (this.w - 32) / 5, len = 10 + ((i * 37) % 14);
-      ctx.beginPath(); ctx.moveTo(dx - 5, 28); ctx.lineTo(dx + 5, 28); ctx.lineTo(dx, 28 + len); ctx.closePath(); ctx.fill();
+    // Decoy icicles: SAME sprite and size as the real falling trap,
+    // indistinguishable visually; these never fall.
+    const img = SPRITES.icicle;
+    for (const dx of [-62, 0, 62]) {
+      if (spriteReady(img)) { const h = 72, w = h * img.naturalWidth / img.naturalHeight;
+        ctx.drawImage(img, this.x + dx - w / 2, 26, w, h); }
     }
   }
 }
@@ -2215,7 +2216,7 @@ class Icicle {
   solids() { return []; }
   kills() { return (this.state === "fall"||this.state==="landed") ? [R(this.x - 9, this.y + 8, 18, 56)] : []; }
   draw() {
-    if (this.state === "gone" || this.state === "idle") return; // hidden until triggered
+    if (this.state === "gone") return; // idle: hangs visible, identical to decoys
     const ox = this.state === "shake" ? rand(-2.4, 2.4) : 0;
     const img = SPRITES.icicle;
     if (spriteReady(img)) { const h = 72, w = h * img.naturalWidth / img.naturalHeight; ctx.drawImage(img, this.x - w / 2 + ox, this.y, w, h); return; }
