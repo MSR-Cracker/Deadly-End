@@ -2116,7 +2116,7 @@ class Icicle {
   solids() { return []; }
   kills() { return this.state === "fall" ? [R(this.x - 9, this.y + 8, 18, 56)] : []; }
   draw() {
-    if (this.state === "gone") return;
+    if (this.state === "gone" || this.state === "idle") return; // hidden until triggered
     const ox = this.state === "shake" ? rand(-2.4, 2.4) : 0;
     const img = SPRITES.icicle;
     if (spriteReady(img)) { const h = 72, w = h * img.naturalWidth / img.naturalHeight; ctx.drawImage(img, this.x - w / 2 + ox, this.y, w, h); return; }
@@ -2202,17 +2202,13 @@ class SizeButton {
     ctx.beginPath(); ctx.ellipse(this.x, this.y - 26 + bob, 30, 30, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
     if (spriteReady(img)) ctx.drawImage(img, this.x - s / 2, this.y - s + bob, s, s);
-    // unambiguous direction: UP triangle = grow, DOWN triangle = shrink + label
+    // direction only: UP triangle = grow, DOWN triangle = shrink (no text)
     const grow = this.scale > 1, cy = this.y - 26 + bob;
     ctx.fillStyle = grow ? "#ff5040" : "#54c8ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
     ctx.beginPath();
     if (grow) { ctx.moveTo(this.x, cy - 15); ctx.lineTo(this.x - 13, cy + 9); ctx.lineTo(this.x + 13, cy + 9); }
     else { ctx.moveTo(this.x, cy + 15); ctx.lineTo(this.x - 13, cy - 9); ctx.lineTo(this.x + 13, cy - 9); }
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.font = `900 13px ${FONT}`; ctx.textAlign = "center";
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3;
-    const label = grow ? "GROW ▲" : "SHRINK ▼";
-    ctx.strokeText(label, this.x, this.y - s - 8 + bob); ctx.fillText(label, this.x, this.y - s - 8 + bob);
     ctx.restore();
   }
 }
@@ -2221,11 +2217,7 @@ class GravityZone {
   constructor(rect, dir) { this.rect = rect; this.dir = dir; }
   update(dt, g) { if (aabb(g.player, this.rect) && g.gravDir !== this.dir) { g.gravDir = this.dir; AudioFX.zap(); spawnPoof(g.player.x + g.player.w / 2, g.player.y + g.player.h / 2); } }
   solids() { return []; } kills() { return []; }
-  draw() {
-    const img = SPRITES["trap-invert"];
-    ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = "#7fd4ff"; ctx.fillRect(this.rect.x, this.rect.y, this.rect.w, this.rect.h); ctx.restore();
-    if (spriteReady(img)) { const s = 54; ctx.drawImage(img, this.rect.x + this.rect.w / 2 - s / 2, this.rect.y + 26, s, s); }
-  }
+  draw() {} // hidden: no zone marker, gravity flips without warning
 }
 
 class CoinTrap {
@@ -2262,34 +2254,33 @@ class Snowball {
 
 
 // ---- NEW Mode-2 mechanics (invented for Frozen, not reskins) ----
-class SpeedGate { // crystal gate: pass only inside a speed window
-  constructor(x,y,min,max){this.x=x;this.y=y;this.min=min;this.max=max;this.t=0;this.passed=false;}
+class SpeedGate { // invisible speed window: nothing shows until it catches you
+  constructor(x,y,min,max){this.x=x;this.y=y;this.min=min;this.max=max;this.t=0;this.passed=false;this.sprung=false;}
   update(dt,g){this.t+=dt;const p=g.player,cx=p.x+p.w/2;
     if(!this.passed&&cx>this.x+16)this.passed=true;}
   solids(){return[];}
   kills(){return[];}
   check(g){const p=g.player,cx=p.x+p.w/2;
     if(!this.passed&&Math.abs(cx-this.x)<10&&p.y+p.h>this.y-190){
-      const sp=Math.abs(p.vx); if(sp<this.min||sp>this.max) return true;} return false;}
-  draw(){const ok=this.passed;ctx.save();
-    ctx.globalAlpha=ok?0.25:0.9;ctx.fillStyle=ok?"#7fd4ff":"#bfe9ff";
-    for(let i=0;i<5;i++){const h=34+((i*37)%50);ctx.beginPath();
-      ctx.moveTo(this.x-14+i*7,this.y);ctx.lineTo(this.x-7+i*7,this.y-h-90);ctx.lineTo(this.x+i*7,this.y);ctx.closePath();ctx.fill();}
-    ctx.globalAlpha=1;ctx.font=`900 14px ${FONT}`;ctx.textAlign="center";ctx.fillStyle="#dff4ff";
-    ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=3;
-    const s=this.min>0?("FAST >"+this.min):("SLOW <"+this.max);
-    ctx.strokeText(s,this.x,this.y-205);ctx.fillText(s,this.x,this.y-205);ctx.restore();}
+      const sp=Math.abs(p.vx); if(sp<this.min||sp>this.max){this.sprung=true;return true;}} return false;}
+  draw(){if(!this.sprung)return; // ice shards erupt only on trigger
+    drawSpikesSprite(this.x-34,this.y,68,150,150,"up");}
 }
-class BrakePad { // deep snow: kills momentum fast
+class BrakePad { // deep snow drift: kills momentum fast, looks like plain snow
   constructor(rect){this.rect={...rect,kind:"snow"};}
   update(dt,g){const p=g.player;
     if(p.grounded&&Math.abs((p.y+p.h)-this.rect.y)<8&&p.x+p.w>this.rect.x&&p.x<this.rect.x+this.rect.w)
       p.vx*=Math.exp(-16*dt);}
   solids(){return[this.rect];}kills(){return[];}
-  draw(){const r=this.rect;ctx.save();ctx.fillStyle="#f4fbff";
-    ctx.beginPath();ctx.ellipse(r.x+r.w/2,r.y+6,r.w/2,16,0,0,Math.PI*2);ctx.fill();
-    ctx.font=`900 12px ${FONT}`;ctx.textAlign="center";ctx.fillStyle="#1c4a66";
-    ctx.fillText("BRAKE",r.x+r.w/2,r.y+10);ctx.restore();}
+  draw(){const r=this.rect;ctx.save();
+    // irregular overlapping drifts, no outline, no text
+    const bumps=[[0.18,0.34,11],[0.42,0.40,15],[0.66,0.38,13],[0.86,0.30,9]];
+    for(const [fx,fw,fh] of bumps){ctx.fillStyle="rgba(244,251,255,.96)";
+      ctx.beginPath();ctx.ellipse(r.x+r.w*fx,r.y+7,r.w*fw/2,fh,0,Math.PI,0);ctx.fill();}
+    ctx.fillStyle="rgba(190,222,244,.55)";
+    for(const [fx,fw] of [[0.30,0.22],[0.58,0.26],[0.80,0.18]]){
+      ctx.beginPath();ctx.ellipse(r.x+r.w*fx,r.y+9,r.w*fw/2,5,0,Math.PI,0);ctx.fill();}
+    ctx.restore();}
 }
 class MomentumPad { // polished chute: launches you to fixed speed
   constructor(rect,dir=1,speed=540){this.rect={...rect,kind:"glass"};this.dir=dir;this.speed=speed;}
@@ -2297,9 +2288,13 @@ class MomentumPad { // polished chute: launches you to fixed speed
     if(p.grounded&&Math.abs((p.y+p.h)-this.rect.y)<8&&p.x+p.w>this.rect.x&&p.x<this.rect.x+this.rect.w)
       p.vx=this.dir*this.speed;}
   solids(){return[this.rect];}kills(){return[];}
-  draw(){const r=this.rect;ctx.save();ctx.fillStyle="rgba(127,212,255,.85)";
-    ctx.fillRect(r.x,r.y-4,r.w,8);ctx.fillStyle="#fff";ctx.font=`900 16px ${FONT}`;ctx.textAlign="center";
-    ctx.fillText(this.dir>0?">>>":"<<<",r.x+r.w/2,r.y-12);ctx.restore();}
+  draw(){const r=this.rect;ctx.save();
+    // polished chute: glossy streaks only, no arrows/text
+    ctx.fillStyle="rgba(150,220,255,.75)";ctx.fillRect(r.x,r.y-3,r.w,6);
+    ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;
+    for(let i=0;i<4;i++){const yy=r.y-9-i*5;ctx.beginPath();
+      ctx.moveTo(r.x+14+i*9,yy);ctx.lineTo(r.x+r.w-14-i*9,yy);ctx.stroke();}
+    ctx.restore();}
 }
 class Campfire { // resets freeze timer
   constructor(x,y){this.x=x;this.y=y;this.t=Math.random()*6;}
@@ -2329,7 +2324,7 @@ class GrowingSnowball { // rolls at you, grows; jump it late = too big
     if(this.active){this.x-=this.speed*dt;this.r=Math.min(58,this.r+dt*7);}}
   solids(){return[];}
   kills(){return this.active?[R(this.x-this.r*0.8,this.y-this.r*1.7,this.r*1.6,this.r*1.7)]:[];}
-  draw(){const img=SPRITES.snowball;ctx.save();ctx.translate(this.x,this.y-this.r);ctx.rotate(-this.x/this.r);
+  draw(){if(!this.active)return;const img=SPRITES.snowball;ctx.save();ctx.translate(this.x,this.y-this.r);ctx.rotate(-this.x/this.r);
     if(spriteReady(img))ctx.drawImage(img,-this.r,-this.r,this.r*2,this.r*2);
     else{ctx.fillStyle="#eaf7ff";ctx.beginPath();ctx.arc(0,0,this.r,0,Math.PI*2);ctx.fill();}
     ctx.restore();}
@@ -2371,9 +2366,8 @@ class ThawGate { // stand on frozen button to thaw; icicles punish standing stil
   solids(){return this.open?[]:[this.gate];}kills(){return[];}
   draw(){const img=SPRITES.fire;ctx.save();
     ctx.fillStyle="rgba(255,150,60,.9)";ctx.beginPath();ctx.ellipse(this.bx,this.by-4,46,12,0,0,Math.PI*2);ctx.fill();
-    if(spriteReady(img))ctx.drawImage(img,this.bx-24,this.by-54,48,52);
-    ctx.fillStyle="#fff";ctx.font=`900 13px ${FONT}`;ctx.textAlign="center";
-    ctx.fillText("THAW "+Math.round(clamp(this.t/this.need,0,1)*100)+"%",this.bx,this.by-66);
+    const fk=0.75+clamp(this.t/this.need,0,1)*0.7; // flame swells as it thaws, no text
+    if(spriteReady(img))ctx.drawImage(img,this.bx-24*fk,this.by-54*fk,48*fk,52*fk);
     if(!this.open){const r=this.gate;
       if(!drawTiledSprite(SPRITES["plat-ice"],r.x,r.y,r.w,r.h,60))drawStoneRect(r.x,r.y,r.w,r.h);}
     ctx.restore();}
@@ -2389,8 +2383,7 @@ class SpeedSpikes { // pop only if you cross fast (punish rushing) or slow (puni
     if(this.sprung)this.t+=dt;}
   solids(){return[];}
   kills(){return this.sprung&&this.t>0.08?[R(this.x,this.y-46,this.w,46)]:[];}
-  draw(){if(this.sprung)drawSpikesSprite(this.x,this.y,this.w,46,46*clamp(this.t/0.08,0,1),"up");
-    else{ctx.save();ctx.globalAlpha=.5;ctx.fillStyle="#bfe9ff";ctx.fillRect(this.x,this.y-3,this.w,3);ctx.restore();}}
+  draw(){if(this.sprung)drawSpikesSprite(this.x,this.y,this.w,46,46*clamp(this.t/0.08,0,1),"up");} // hidden until sprung
 }
 
 // ================================================================ LEVELS
