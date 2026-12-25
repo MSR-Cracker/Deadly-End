@@ -119,11 +119,51 @@ function drawSlabSprite(img, x, y, w, opts = {}) {
 function drawSolidSprite(x, y, w, h, kind) {
   if (kind === "snow") return drawTiledSprite(SPRITES["plat-snow"], x, y, w, h, 70);
   if (kind === "glass") return drawTiledSprite(SPRITES["plat-ice"], x, y, w, h, 70);
-  if (h >= 90 && w <= 90) return drawTiledSprite(SPRITES["plat-wall"], x, y, w, h, 90);
+  if (h >= 90 && w <= 90) return drawIceWall(x, y, w, h);
   if (h <= 26 && w <= 280) return drawSlabSprite(SPRITES["plat-ice"], x, y, w);
   return drawTiledSprite(SPRITES["plat-ice"], x, y, w, h, 80);
 }
 
+// Tall ice wall: tiles VERTICALLY inside the exact collision rect, so the
+// visual body always equals the solid body (no floating slice, no invisible
+// barrier). Used by thaw gates and tall wall solids in every level.
+function drawIceWall(x,y,w,h){
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  const g=ctx.createLinearGradient(x,y,x+w,y);
+  g.addColorStop(0,"#7fc4e8");g.addColorStop(0.45,"#d8f2ff");g.addColorStop(1,"#5fa8d4");
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  const img=SPRITES["plat-wall"]||SPRITES["plat-ice"];
+  if(spriteReady(img)){
+    const inset=Math.min(6,img.naturalWidth*0.03);
+    const sw=img.naturalWidth-inset*2,sh=img.naturalHeight-inset*2;
+    const tileW=w+8,tileH=tileW*sh/sw;
+    for(let sy=y-tileH*0.5;sy<y+h;sy+=tileH-3)
+      ctx.drawImage(img,inset,inset,sw,sh,x-4,sy,tileW,tileH);
+  }
+  // icy sheen + cracks so it reads as one frozen wall, floor to ceiling
+  ctx.fillStyle="rgba(255,255,255,.28)";ctx.fillRect(x+w*0.18,y,Math.max(3,w*0.14),h);
+  ctx.strokeStyle="rgba(240,252,255,.75)";ctx.lineWidth=1.6;
+  for(let i=0;i<Math.max(2,h/110);i++){const cy=y+30+i*110;
+    ctx.beginPath();ctx.moveTo(x+w*0.7,cy);ctx.lineTo(x+w*0.35,cy+34);ctx.lineTo(x+w*0.62,cy+66);ctx.stroke();}
+  ctx.restore();
+  ctx.strokeStyle="rgba(190,235,255,.95)";ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
+  return true;
+}
+// Natural campfire base: crossed logs + stone ring (no flat orange ellipse).
+function drawFireBase(x,y,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle="rgba(20,14,10,.45)";ctx.beginPath();ctx.ellipse(0,-1,40,7,0,0,Math.PI*2);ctx.fill();
+  for(const [ang,col] of [[0.32,"#5a3d24"],[-0.28,"#4a3018"],[0.05,"#6b4a2c"]]){
+    ctx.save();ctx.rotate(ang);ctx.fillStyle=col;
+    ctx.beginPath();ctx.roundRect(-30,-7,60,9,4);ctx.fill();
+    ctx.fillStyle="#8a6844";ctx.beginPath();ctx.ellipse(29,-2.5,4.5,4.5,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();}
+  for(let i=0;i<9;i++){const a=Math.PI*(i/8);const sx=Math.cos(a)*40,sy=-Math.sin(a)*5+1;
+    ctx.fillStyle=i%2?"#66788c":"#54657a";ctx.beginPath();
+    ctx.ellipse(sx,sy,9,6.5,a,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(220,240,255,.35)";ctx.beginPath();ctx.ellipse(sx-2,sy-2,4,2.4,a,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+}
 const theme = PALETTES.dark; // dark artwork theme only (day/night removed)
 
 
@@ -2523,12 +2563,7 @@ class Campfire { // resets freeze timer
     if(Math.abs((p.x+p.w/2)-this.x)<70&&Math.abs((p.y+p.h)-this.y)<90)g.freezeT=0;}
   solids(){return[];}kills(){return[];}
   draw(){const img=SPRITES.fire;ctx.save();
-    ctx.fillStyle="#4a3626";
-    ctx.save();ctx.translate(this.x,this.y-5);ctx.rotate(0.35);ctx.fillRect(-26,-4,52,8);ctx.restore();
-    ctx.save();ctx.translate(this.x,this.y-5);ctx.rotate(-0.3);ctx.fillRect(-26,-4,52,8);ctx.restore();
-    ctx.fillStyle="#5c6a7a";
-    for(let i=0;i<7;i++){const a=i/7*Math.PI;ctx.beginPath();
-      ctx.ellipse(this.x+Math.cos(a)*34,this.y-2-Math.sin(a)*3,8,6,0,0,Math.PI*2);ctx.fill();}
+    drawFireBase(this.x,this.y,1);
     const g1=ctx.createRadialGradient(this.x,this.y-24,4,this.x,this.y-24,90);
     g1.addColorStop(0,"rgba(255,170,60,.55)");g1.addColorStop(1,"rgba(255,170,60,0)");
     ctx.fillStyle=g1;ctx.fillRect(this.x-90,this.y-114,180,180);
@@ -2601,11 +2636,15 @@ class ThawGate { // stand on frozen button to thaw; icicles punish standing stil
     else this.t=Math.max(0,this.t-dt*0.25);}
   solids(){return this.open?[]:[this.gate];}kills(){return[];}
   draw(){const img=SPRITES.fire;ctx.save();
-    ctx.fillStyle="rgba(255,150,60,.9)";ctx.beginPath();ctx.ellipse(this.bx,this.by-4,46,12,0,0,Math.PI*2);ctx.fill();
+    // thaw fire sits on logs/stones like a campfire, no orange ellipse
+    drawFireBase(this.bx,this.by,0.9);
+    const g1=ctx.createRadialGradient(this.bx,this.by-22,4,this.bx,this.by-22,80);
+    g1.addColorStop(0,"rgba(255,170,60,.5)");g1.addColorStop(1,"rgba(255,170,60,0)");
+    ctx.fillStyle=g1;ctx.fillRect(this.bx-80,this.by-102,160,160);
     const fk=0.75+clamp(this.t/this.need,0,1)*0.7; // flame swells as it thaws, no text
     if(spriteReady(img))ctx.drawImage(img,this.bx-24*fk,this.by-54*fk,48*fk,52*fk);
-    if(!this.open){const r=this.gate;
-      if(!drawTiledSprite(SPRITES["plat-ice"],r.x,r.y,r.w,r.h,60))drawStoneRect(r.x,r.y,r.w,r.h);}
+    else{ctx.fillStyle="#ff9a3c";ctx.beginPath();ctx.ellipse(this.bx,this.by-24*fk,15*fk,24*fk,0,0,Math.PI*2);ctx.fill();}
+    if(!this.open){const r=this.gate;drawIceWall(r.x,r.y,r.w,r.h);}
     ctx.restore();}
 }
 class SpeedSpikes { // pop only if you cross fast (punish rushing) or slow (punish waiting)
