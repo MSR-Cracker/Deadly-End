@@ -2144,7 +2144,7 @@ class MeltPlatform {
 }
 
 class WindZone {
-  constructor(rect, dir = -1, force = 300) { this.rect = rect; this.dir = dir; this.force = force; this.t = Math.random() * 10; }
+  constructor(rect, dir = -1, force = 300) { this.rect = rect; this.dir = dir; this.force = force; this.t = 0; }
   update(dt, g) {
     this.t += dt;
     const gust = 0.7 + 0.3 * Math.sin(this.t * 1.4);
