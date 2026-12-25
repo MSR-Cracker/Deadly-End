@@ -1793,3 +1793,17 @@ body.mode-frozen #end-screen::before{background-image:linear-gradient(180deg,rgb
 .world-nav-btn:disabled .wn-thumb{filter:grayscale(.8) brightness(.6)}
 
 .world-nav-btn.ice-entry .wn-thumb{width:84px;height:48px;border-color:rgba(150,220,255,.85);box-shadow:0 0 18px rgba(80,180,255,.55)}
+
+/* ending: only enter-ice + back-to-menu, content always inside the button art */
+.end-buttons{width:100%;box-sizing:border-box}
+.end-buttons .pause-btn,.end-buttons button#end-menu-btn{width:300px;max-width:100%;box-sizing:border-box;overflow:hidden}
+#end-next-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 20px}
+#end-next-btn.hidden{display:none}
+#end-next-btn .wn-thumb{width:64px;height:40px;flex:none;margin:0}
+#end-next-btn span{min-width:0;overflow-wrap:break-word;line-height:1.15}
+button#end-menu-btn{padding:0 20px;overflow:hidden}
+.world-nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;overflow:hidden}
+.world-nav-btn span{min-width:0;overflow-wrap:break-word;line-height:1.15}
+.world-nav-btn .wn-thumb{flex:none;margin:0}
+.world-nav-btn.ice-entry{min-width:250px;padding:10px 16px}
+.world-nav-btn.ice-entry .wn-thumb{width:72px;height:42px}

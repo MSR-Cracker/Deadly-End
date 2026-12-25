@@ -251,7 +251,6 @@ function refreshModeUI(){
   const ml=document.querySelector(".map-mode-label"); if(ml)ml.textContent=t("modeLabel");
   const nb=document.getElementById("end-next-btn");
   if(nb) nb.classList.toggle("hidden", MODE!==1);
-  const lock=document.querySelector(".end-next-lock"); if(lock)lock.style.display=MODE===1?"none":"";
 }
 function t(key, vars) {
   const mt = MODE_TEXT[MODE] && (MODE_TEXT[MODE][curLang] || MODE_TEXT[MODE].en);
@@ -4771,10 +4770,6 @@ document.getElementById("settings-back").addEventListener("click", () => {
 });
 const pauseSettingsBtn = document.getElementById("pause-settings");
 if (pauseSettingsBtn) pauseSettingsBtn.addEventListener("click", () => showSettings("pause"));
-const endMapBtn = document.getElementById("end-map-btn");
-if (endMapBtn) endMapBtn.addEventListener("click", () => { AudioFX.whoosh(); showMap(); });
-const endReplayBtn = document.getElementById("end-replay-btn");
-if (endReplayBtn) endReplayBtn.addEventListener("click", () => { AudioFX.click(); startGame(LEVELS.length - 1); });
 
 // touch control layout: movement-left/jump-right (default) or swapped.
 // Container is dir=ltr in HTML so RTL UI language can never mirror it.
