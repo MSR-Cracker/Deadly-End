@@ -840,8 +840,8 @@ class PopSpikes {
   }
   solids() { return []; }
   kills() {
-    if (this.out < 0.2) return [];
-    const h = Math.max(4, this.size * this.out - 2);
+    if (this.out <= 0.01) return [];
+    const h = Math.max(2, this.size * this.out);
     if (this.dir === "up") return [R(this.x + 4, this.y - h, this.w - 8, h)];
     return [R(this.x + 4, this.y, this.w - 8, h)];
   }
@@ -2040,7 +2040,7 @@ class FakeDoor {
     if (this.sprung) this.out = clamp(this.out + 16 * this.rate * dt, 0, 1);
   }
   solids() { return []; }
-  kills() { return this.out > 0.15 ? [R(this.x - 6, this.y, this.w + 12, this.h)] : []; }
+  kills() { return this.out > 0.01 ? [R(this.x - 6, this.y, this.w + 12, this.h)] : []; }
   draw() {
     const side = SPRITES["trap-side-spikes"];
     if (this.out > 0.01 && spriteReady(side)) {
@@ -2210,10 +2210,10 @@ class Icicle {
     else if (this.state === "fall") {
       this.vy += 2600 * dt; this.y += this.vy * dt;
       if (this.y + 64 >= this.floorY) { this.state = "landed"; this.t = 0; AudioFX.slam(); spawnCrumble(this.x, this.floorY, 10, 30); g.shake(3, 0.14); }
-    } else if (this.state === "landed") { this.t += dt; if (this.t > 2.2) this.state = "gone"; }
+    } else if (this.state === "landed") { this.t += dt; if (this.t > 0.6) this.state = "gone"; }
   }
   solids() { return []; }
-  kills() { return this.state === "fall" ? [R(this.x - 9, this.y + 8, 18, 56)] : []; }
+  kills() { return (this.state === "fall"||this.state==="landed") ? [R(this.x - 9, this.y + 8, 18, 56)] : []; }
   draw() {
     if (this.state === "gone" || this.state === "idle") return; // hidden until triggered
     const ox = this.state === "shake" ? rand(-2.4, 2.4) : 0;
@@ -2353,7 +2353,7 @@ class CoinTrap {
     if (this.sprung) this.t += dt * this.rate;
   }
   solids() { return []; }
-  kills() { return this.sprung && this.t > 0.12 && this.t < 0.8 ? [R(this.x - 20, this.y - 24, 40, 48)] : []; }
+  kills() { return this.sprung && this.t < 0.8 ? [R(this.x - 30, this.y + 40 - 80*clamp(this.t/0.12,0,1), 60, 80*clamp(this.t/0.12,0,1))] : []; }
   draw() {
     if (this.sprung && this.t > 0.8) return;
     const img = SPRITES.coin, bob = Math.sin(performance.now() / 300) * 4;
@@ -2382,7 +2382,12 @@ class Snowball {
 class SpeedGate { // invisible speed window: shards erupt at the last moment
   constructor(x,y,min,max){this.x=x;this.y=y;this.min=min;this.max=max;this.t=0;this.passed=false;this.sprung=false;this.revealT=0;}
   update(dt,g){this.t+=dt;const p=g.player,cx=p.x+p.w/2;
-    if(this.sprung)this.revealT=Math.min(1,this.revealT+dt*7);
+    if(this.sprung){const sp0=Math.abs(p.vx);
+      // Shards stay lethal while visible. They only retract if you fix
+      // your speed BEFORE touching them; overlap always kills (kills()).
+      const touching=aabb(p,R(this.x-30,this.y-150,60,150));
+      if(!touching&&sp0>=this.min&&sp0<=this.max){this.revealT-=dt*5;if(this.revealT<=0){this.revealT=0;this.sprung=false;}}
+      else this.revealT=Math.min(1,this.revealT+dt*7);}
     if(!this.passed&&!this.sprung){
       // Reveal only when arrival is ~0.16s away AND current speed would
       // fail the window; braking/speeding into the window in time saves you.
@@ -2393,7 +2398,8 @@ class SpeedGate { // invisible speed window: shards erupt at the last moment
     }
     if(!this.passed&&cx>this.x+16)this.passed=true;}
   solids(){return[];}
-  kills(){return[];}
+  kills(){if(!this.sprung)return[];const h=150*Math.max(0.25,this.revealT);
+    return[R(this.x-30,this.y-h,60,h)];}
   check(g){const p=g.player,cx=p.x+p.w/2;
     if(!this.passed&&Math.abs(cx-this.x)<10&&p.y+p.h>this.y-190){
       const sp=Math.abs(p.vx); if(sp<this.min||sp>this.max){if(!this.sprung)markReveal(g,"speed-gate");this.sprung=true;return true;}} return false;}
@@ -2483,7 +2489,7 @@ class MirrorIce { // reflection shows fake spikes; real ones pop behind you
       this.sprung=true;this.rate=info.rate;this.killW=clamp(p.x-this.x-12,0,this.w*0.5);markReveal(g,"mirror");AudioFX.laugh();}
     if(this.sprung)this.t+=dt*this.rate;}
   solids(){return[];}
-  kills(){return this.sprung&&this.t>0.1&&this.killW>8?[R(this.x,this.y-44,this.killW,44)]:[];}
+  kills(){if(!(this.sprung&&this.killW>8))return[];const h=44*clamp(this.t/0.1,0,1);return h>1?[R(this.x,this.y-h,this.killW,h)]:[];}
   draw(){ctx.save(); // fake reflection lies flat ON the ice surface only
     ctx.beginPath();ctx.rect(this.x+this.w*0.55,this.y+2,this.w*0.45,16);ctx.clip();
     ctx.globalAlpha=0.22;
@@ -2535,8 +2541,8 @@ class SpeedSpikes { // pop only if you cross fast (punish rushing) or slow (puni
         this.sprung=true;this.rate=info.rate;markReveal(g,"speed-spikes");AudioFX.rumble();}}
     if(this.sprung)this.t+=dt*this.rate;}
   solids(){return[];}
-  kills(){if(!(this.sprung&&this.t>0.08))return[];
-    return this.y<=60?[R(this.x,this.y,this.w,46)]:[R(this.x,this.y-46,this.w,46)];}
+  kills(){if(!this.sprung)return[];const h=46*clamp(this.t/0.08,0,1);if(h<=1)return[];
+    return this.y<=60?[R(this.x,this.y,this.w,h)]:[R(this.x,this.y-h,this.w,h)];}
   draw(){if(!this.sprung)return; // hidden until sprung; ceiling set hangs DOWN from the roof
     if(this.y<=60)drawSpikesSprite(this.x,this.y,this.w,46,46*clamp(this.t/0.08,0,1),"down");
     else drawSpikesSprite(this.x,this.y,this.w,46,46*clamp(this.t/0.08,0,1),"up");}
@@ -2572,7 +2578,7 @@ const LEVELS = [
     new MomentumPad(R(930,480,230,20),1,560),new SpeedGate(1180,480,330,999),pop(1280)]})},
  {name:"BAITED CEILING",build:()=>({w:1440,h:540,spawn:{x:50,y:440},door:new Door([{x:1356,y:416}]),
   solids:[floorSeg(0,1440),roof(26,1440),wallL(),wallR(1440)],
-  traps:[new BrakePad(R(230,480,150,20)),bait(430),new SpeedSpikes(560,480,90,"slow",130),new BrakePad(R(660,480,150,20)),bait(860),new SpeedSpikes(990,480,90,"slow",130),bait(1210),pop(1300)]})},
+  traps:[new BrakePad(R(230,480,150,20)),bait(430),new SpeedSpikes(560,480,90,"slow",130),new BrakePad(R(660,480,150,20)),bait(860),new SpeedSpikes(990,480,90,"slow",130),new BrakePad(R(1040,480,120,20)),bait(1210),pop(1300)]})},
  {name:"MELT CHAIN",build:()=>({w:1600,h:540,spawn:{x:50,y:440},door:new Door([{x:1516,y:416}],{hidden:true,revealNear:1419}),
   solids:[snowSeg(0,240),snowSeg(1220,1600),wallL(),wallR(1600)],
   traps:[new StaticSpikes(240,536,980,{dir:"up",size:42}),
@@ -2583,7 +2589,7 @@ const LEVELS = [
     {...R(1400,534,40,126),kind:"ice"},floorSeg(980,1440,660),R(520,0,36,452),wallL(),wallR(1440)],
   traps:[new SizeButton(300,480,0.6),pop(640),new SizeButton(800,480,1.6),
     new IceCrack(R(980,480,240,40)),pop(1120,660),new Spring(1280,660,{power:-1150}),
-    ...baitArch(1300)]})},
+    new SpeedSpikes(1180,660,80,"slow",150)]})},
  {name:"MIRROR LIE",build:()=>({w:1440,h:540,spawn:{x:50,y:440},door:new Door([{x:1356,y:416}],{hidden:true,revealNear:999}),
   solids:[glassSeg(0,1440),wallL(),wallR(1440)],
   traps:[new MirrorIce(380,480,300),new CoinTrap(800,438),new FakeDoor(980,416),
@@ -2684,7 +2690,7 @@ const LEVELS = [
  {name:"GIANT THAW TINY",build:()=>({w:2400,h:720,spawn:{x:50,y:440},door:new Door([{x:2316,y:596}]),
   solids:[floorSeg(0,1500),{...R(1740,480,660,54),kind:"ice"},floorSeg(1500,2400,660),R(1960,300,36,332),wallL(),wallR(2400)],
   traps:[new FreezeTimer(20),new Campfire(120,480),new SizeButton(300,480,1.6),new BrakePad(R(610,480,180,20)),new ThawGate(700,480,R(1040,0,34,480),1.5),
-    new IceOverhang(370,170),new IceOverhang(700,210),new IceOverhang(1030,170),new Icicle(700,30,480,{range:50,shakeTime:1.6}),new Campfire(1220,480),new IceCrack(R(1500,480,240,40)),
+    new IceOverhang(370,170),new IceOverhang(700,210),new IceOverhang(1030,170),new Icicle(775,30,480,{range:50,shakeTime:1.6}),new Campfire(1220,480),new IceCrack(R(1500,480,240,40)),
     new SizeButton(1840,660,0.6),pop(2180,660)]})},
  {name:"MELT MIRROR",build:()=>({w:1920,h:540,spawn:{x:50,y:440},door:new Door([{x:1836,y:416}]),
   solids:[snowSeg(0,320),snowSeg(1160,1920),wallL(),wallR(1920)],
@@ -2703,7 +2709,7 @@ const LEVELS = [
   traps:[new FreezeTimer(16),new Darkness(260),...crackRun(300,820),new StaticSpikes(300,536,520,{dir:"up",size:40}),
     new Campfire(1000,480),new SizeButton(1180,480,0.6),new BrakePad(R(1530,480,180,20)),new ThawGate(1620,480,R(1960,0,34,480),1.4),
     new IceOverhang(1290,170),new IceOverhang(1620,210),new IceOverhang(1950,170),new Icicle(1620,30,480,{range:70,shakeTime:1.35}),new SizeButton(2060,480,1.6),new IceCrack(R(2220,480,220,40)),
-    ...baitArch(2620,660),pop(2720,660)]})},
+    new BrakePad(R(2460,660,120,20)),...baitArch(2620,660),pop(2760,660)]})},
 ];
 const LEVEL_NAMES_AR = [
   "افرمّل الأول","نط أو اغرق","بطيء بعدين سريع","سقف بيصطادك","سلسلة الذوبان",
