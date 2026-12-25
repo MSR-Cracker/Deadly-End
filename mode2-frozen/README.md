@@ -20,3 +20,7 @@ Open `index.html` in a browser, or serve locally.
 
 ## ملحوظة / Note
 اللعبة الأساسية في جذر الريبو مش بتتلمس من الشغل ده. / The main game at the repo root is untouched by this work.
+
+## إعادة التطوير / Redevelopment
+اتعاد تطوير المود من الصفر على **نفس محرك وخوارزمية المود الأول** (نفس الرسم والتحجيم والـHUD والقائمة والخريطة والإعدادات وإحساس الحركة والموت/الرجوع والصوت الإجرائي)، واتضافت فوقه ميكانيكيات الجليد والكاميرا المتحركة والتكبير/التصغير. اختبارات محاكاة: `node test.mjs` (18 اختبار).
+Redeveloped from scratch on the **exact Mode 1 engine** with ice mechanics, scrolling camera and grow/shrink added on top. Simulation tests: `node test.mjs` (18 tests).

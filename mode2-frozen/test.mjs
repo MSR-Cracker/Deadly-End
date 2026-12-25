@@ -1,32 +1,79 @@
-import fs from 'fs';
-const els={};const mk=()=>({style:{},classList:{add(){},remove(){}},addEventListener(){},getContext:()=>new Proxy({},{get:(t,p)=>p==='canvas'?{}:(()=>{})}),set innerHTML(v){this._h=v},get innerHTML(){return this._h||''},querySelectorAll:()=>[]});
-global.document={getElementById:id=>els[id]??=mk(),querySelectorAll:()=>[]};
-global.localStorage={getItem:()=>null,setItem(){}};global.addEventListener=()=>{};global.requestAnimationFrame=()=>{};
-global.Image=class{constructor(){this.complete=true;this.naturalWidth=10}};
-global.window=global;global.performance={now:()=>Date.now()};
-eval(fs.readFileSync(new URL('./game.js',import.meta.url),'utf8'));
-const F=window.__FROZEN__;let pass=0,fail=0;const t=(n,c)=>{console.log((c?'PASS':'FAIL'),n);c?pass++:fail++;};
-t('30 levels',F.LEVELS.length===30);t('3 worlds',new Set(F.LEVELS.map(l=>l.world)).size===3);
-t('wide+tall levels',F.LEVELS.some(l=>l.w>=2400)&&F.LEVELS.some(l=>l.h>540));
-// movement + ice slide
-F.startLevel(0);F.keys.ArrowRight=true;for(let i=0;i<90;i++)F.step();const x1=F.player.x;F.keys.ArrowRight=false;for(let i=0;i<30;i++)F.step();
-t('player moves right',x1>200);t('slides on ice after release',F.player.x>x1+5);
-// trap kill
-F.startLevel(0);F.player.x=800;F.player.y=430;F.step();t('spikes kill',!!F.dead);
-// crack floor collapses
-F.startLevel(1);F.player.x=500;F.player.y=438;for(let i=0;i<80;i++)F.step();t('crack floor drops player / dies or falls',F.player.y>445||!!F.dead);
-// shrink button + gate
-F.startLevel(3);F.player.x=310;F.player.y=410;F.step();t('shrink button',F.player.scale===0.6);
-// grow
-F.startLevel(4);F.player.x=310;F.player.y=410;F.step();t('grow button',F.player.scale===1.55);
-// camera follows wide level
-F.startLevel(9);F.player.x=1800;F.player.y=438;F.step();t('camera scrolls',F.cam.x>500);
-// chaser kills idle
-F.startLevel(9);for(let i=0;i<60*8&&!F.dead;i++)F.step();t('avalanche catches idle player',!!F.dead);
-// portal
-F.startLevel(12);F.player.x=390;F.player.y=420;F.step();t('portal teleports',F.player.x>700);
-// gravity flip zone
-F.startLevel(11);F.player.x=600;F.player.y=200;F.step();t('gravity flips',F.player.grav===-1);
-// fake door kills
-F.startLevel(17);F.player.x=570;F.player.y=400;F.step();t('fake door kills',!!F.dead);
-console.log(`\n${pass} pass, ${fail} fail`);process.exit(fail?1:0);
+// Simulation tests for Mode 2 Frozen (Mode-1 engine). Run: node test.mjs
+import { readFileSync } from "fs";
+import vm from "vm";
+const grad = { addColorStop() {} };
+const ctxStub = new Proxy({}, { get(t, k) {
+  if (k === "createLinearGradient" || k === "createRadialGradient") return () => grad;
+  if (k === "measureText") return () => ({ width: 10 });
+  return () => {};
+}, set() { return true; } });
+const el = () => new Proxy({
+  style: new Proxy({}, { get: (o,k) => k in o ? o[k] : () => {}, set: (o,k,v) => (o[k]=v, true) }), dataset: {}, classList: { add(){}, remove(){}, toggle(){}, contains(){ return true; } },
+  textContent: "", innerHTML: "", width: 960, height: 540,
+  addEventListener(){}, querySelector(){ return el(); }, querySelectorAll(){ return []; },
+  closest(){ return null; }, setAttribute(){}, getContext(){ return ctxStub; },
+}, { get(t, k) { return k in t ? t[k] : () => {}; }, set(t, k, v) { t[k] = v; return true; } });
+const store = {};
+const sandbox = {
+  console, performance, Math, JSON, Intl, setInterval: () => 0, clearInterval(){}, setTimeout: () => 0, clearTimeout(){},
+  requestAnimationFrame: () => 0,
+  localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v), removeItem: k => delete store[k] },
+  AudioContext: class { constructor(){ this.currentTime = 0; this.sampleRate = 44100; this.state = "running"; this.destination = {}; }
+    createGain(){ return { gain: { value:0, setTargetAtTime(){}, setValueAtTime(){}, exponentialRampToValueAtTime(){}, linearRampToValueAtTime(){}, cancelScheduledValues(){} }, connect(x){ return x || this; } }; }
+    createDynamicsCompressor(){ return { threshold:{}, knee:{}, ratio:{}, attack:{}, release:{}, connect(x){ return x; } }; }
+    createOscillator(){ return { type:"", frequency:{ value:0, setValueAtTime(){}, exponentialRampToValueAtTime(){} }, detune:{}, connect(x){ return x; }, start(){}, stop(){} }; }
+    createBiquadFilter(){ return { type:"", Q:{}, frequency:{ value:0, setValueAtTime(){}, exponentialRampToValueAtTime(){} }, connect(x){ return x; } }; }
+    createBuffer(c, len){ return { getChannelData: () => new Float32Array(len) }; }
+    createBufferSource(){ return { buffer:null, connect(x){ return x; }, start(){} }; }
+    resume(){} suspend(){} },
+  navigator: { languages: ["ar"], language: "ar" },
+  matchMedia: () => ({ matches: false, addEventListener(){} }),
+  addEventListener(){}, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 2,
+  Image: class { constructor(){ this.complete = true; this.naturalWidth = 100; this.naturalHeight = 100; } addEventListener(){} },
+  document: { getElementById: () => el(), querySelector: () => el(), querySelectorAll: () => [],
+    documentElement: el(), body: el(), hidden: false, addEventListener(){}, createElement: () => el() },
+};
+sandbox.window = sandbox; sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(readFileSync(new URL("./game.js", import.meta.url), "utf8")
+  + "\n;globalThis.__T = { Game, LEVELS, keys };", sandbox);
+const { Game, LEVELS, keys } = sandbox.__T;
+let pass = 0, fail = 0;
+const ok = (n, c) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + n); };
+const step = n => { for (let i = 0; i < n; i++) Game.update(1/60); };
+const load = i => { Game.loadLevel(i); Game.state = "play"; for (const k in keys) keys[k] = false; };
+ok("30 levels", LEVELS.length === 30);
+ok("all levels build", LEVELS.every(l => { const b = l.build(); return b.door && b.spawn && b.solids.length; }));
+ok("wide levels", LEVELS.some(l => (l.build().w || 960) >= 1920));
+ok("tall levels", LEVELS.some(l => (l.build().h || 540) >= 1080));
+load(0); step(30); keys.ArrowRight = true; step(90);
+const xRun = Game.player.x; ok("player moves right", xRun > 200);
+keys.ArrowRight = false; const vx0 = Game.player.vx; step(20);
+ok("slides on ice after release", Game.player.x > xRun + 8 && vx0 > 100);
+load(1); Game.player.x = 380; Game.player.y = 440; step(90);
+ok("cracking ice drops/kills", Game.state === "dead" || Game.player.y > 470);
+load(3); Game.player.x = 290; Game.player.y = 440; step(150);
+ok("icicle kills", Game.state === "dead");
+load(5); Game.player.x = 430; Game.player.y = 448; keys.ArrowRight = true; step(120);
+ok("normal blocked by low gate", Game.player.x < 470);
+load(5); Game.setPlayerScale(0.6); Game.player.x = 430; Game.player.y = 460; keys.ArrowRight = true; step(120);
+ok("small passes gate", Game.player.x > 520);
+load(11); Game.setPlayerScale(1.6); Game.player.x = 520; Game.player.y = 420; step(60);
+ok("big breaks ice", Game.player.y > 470 || Game.state === "dead");
+load(12); Game.player.x = 360; Game.player.y = 440; step(90);
+ok("gravity flips to ceiling", Game.gravDir === -1 && Game.player.y < 80);
+load(14); Game.player.x = 400; Game.player.y = 440; step(360);
+ok("avalanche catches idle", Game.state === "dead");
+load(8); Game.player.x = 1500; Game.player.y = 440; step(90);
+ok("camera scrolled wide", Game.camX > 400);
+load(4); const melt = Game.level.traps.find(t => t.constructor.name === "MeltPlatform");
+Game.player.x = melt.rect.x + 40; Game.player.y = melt.rect.y - 40; step(150);
+ok("melt platform gone", melt.gone === true);
+load(20); Game.player.x = 700; Game.player.y = 440; const wx = Game.player.x; step(90);
+ok("wind pushes back", Game.player.x < wx - 10);
+load(6); Game.player.x = 645; Game.player.y = 440; step(60);
+ok("fake door kills", Game.state === "dead");
+load(13); Game.player.x = 305; Game.player.y = 440; step(30);
+ok("portal teleports", Game.player.x > 700);
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
