@@ -4475,6 +4475,10 @@ function buildMap(worldIdx) {
   document.getElementById("world-name").textContent = t(WORLD_KEYS[mapWorld]);
   document.getElementById("world-prev").disabled = MODE === 1 && mapWorld === 0;
   document.getElementById("world-next").disabled = (MODE === 2 && mapWorld === 2) || (MODE === 1 && mapWorld === 2 && !mode2Unlocked());
+  { const nt=document.getElementById("world-next-thumb"), pt=document.getElementById("world-prev-thumb");
+    const dest=(m,w)=>"assets/"+(m===2?"ice-map-bg-":"lava-map-bg-")+(w+1)+".webp";
+    if(nt) nt.src = mapWorld<2 ? dest(MODE,mapWorld+1) : dest(2,0);
+    if(pt) pt.src = mapWorld>0 ? dest(MODE,mapWorld-1) : dest(1,2); }
   let cleared = 0;
   for (let i = 0; i < 10; i++) if (done[base + i]) cleared++;
   document.getElementById("map-cleared").textContent = t("cleared", { n: cleared });
