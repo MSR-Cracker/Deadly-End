@@ -1118,9 +1118,13 @@ class StaticSpikes {
     if (this.revealed) { this.revealT = Math.min(1, this.revealT + dt * 9); return; }
     const pl = g.player, cx = pl.x + pl.w / 2;
     const overPit = cx > this.x - 10 && cx < this.x + this.w + 10;
+    // Reveal only once the player has actually dropped INTO the pit, well
+    // below the bridge/floor surface above it. The old threshold sat above
+    // that surface, so normal hopping on the crack bridge revealed the pit
+    // spikes while the player was still safely on top (user screenshot).
     const fellIn = this.dir === "up"
-      ? (pl.y + pl.h > this.y - this.size - 26 && pl.vy > 40)
-      : (pl.y < this.y + this.size + 26 && pl.vy < -40);
+      ? (!pl.grounded && pl.y + pl.h > this.y - 4 && pl.vy > 120)
+      : (!pl.grounded && pl.y < this.y + 4 && pl.vy < -120);
     if (overPit && fellIn) { this.revealed = true; markReveal(g, "pit-spikes"); AudioFX.pop(); }
   }
   solids() { return []; }
@@ -2185,24 +2189,21 @@ class IceCrack {
 }
 
 function drawIceCeiling(cx, w, decoys = true) {
-  // One solid ice mass hanging from above the screen: its underside sits
-  // at y=54 and every icicle top is embedded 28px INTO it, so nothing
-  // looks detached or floating. Jagged underside sells the join.
+  // One ice-rock mass hanging from above the screen. The plat-ice sprite
+  // already ends in a jagged icicle underside, so it is drawn tall enough
+  // that only that natural jagged edge shows — NO added teeth polygon and
+  // NO horizontal bar (the old bar read as a grey shelf with icicles
+  // glued under it: "ice on top of ice", user screenshot). Icicle tops
+  // sit at y=26, embedded inside the mass body above its jagged edge.
   const x = cx - w / 2;
-  if (!drawTiledSprite(SPRITES["plat-ice"], x, -46, w, 100, 100))
-    drawStoneRect(x, -46, w, 100);
-  ctx.fillStyle = "rgba(160,216,248,.95)";
-  ctx.beginPath();
-  ctx.moveTo(x, 40);
-  const teeth = Math.max(4, Math.round(w / 34));
-  for (let i = 0; i <= teeth; i++) {
-    const tx = x + (w * i) / teeth;
-    ctx.lineTo(tx - w / teeth / 2, 40 + ((i * 37) % 13) + 8);
-    ctx.lineTo(tx, 40);
-  }
-  ctx.lineTo(x + w, 30); ctx.lineTo(x, 30); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(230,248,255,.9)";
-  ctx.fillRect(x, 36, w, 5);
+  if (!drawTiledSprite(SPRITES["plat-ice"], x, -62, w, 118, 118))
+    drawStoneRect(x, -62, w, 118);
+  // soft shadow gradient under the mass, fading out (no hard line)
+  const grad = ctx.createLinearGradient(0, 34, 0, 86);
+  grad.addColorStop(0, "rgba(6,24,40,.34)");
+  grad.addColorStop(1, "rgba(6,24,40,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(x - 6, 34, w + 12, 52);
   if (!decoys) return;
   // Decoy icicles: SAME sprite, size and embed depth as the real trap.
   const img = SPRITES.icicle;
