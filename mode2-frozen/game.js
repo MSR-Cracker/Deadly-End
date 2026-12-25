@@ -64,10 +64,10 @@ function drawSpikesSprite(x, baseY, w, fullH, revealH, dir) {
   ctx.clip();
   if (dir !== "up") { ctx.translate(0, baseY * 2); ctx.scale(1, -1); }
   // soft ground shadow under the base bar, grounds the sprite on the platform
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(x + w / 2, baseY + sink - 2, w / 2 + 4, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (revealH > 20) { ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, baseY + sink - 2, w / 2 + 4, 5, 0, 0, Math.PI * 2);
+    ctx.fill(); }
   // dark silhouette pass offset down: subtle outline/glow so edges blend
   // into the scene instead of looking pasted on
   ctx.globalAlpha = 0.55;
@@ -846,9 +846,9 @@ class PopSpikes {
     return [R(this.x + 4, this.y, this.w - 8, h)];
   }
   draw() {
-    if (this.out <= 0.01) return;
+    if (this.out <= 0.03) return; // fully invisible until truly erupting
     const h = this.size * this.out;
-    if (drawSpikesSprite(this.x, this.y, this.w, this.size + 12, h + 4, this.dir)) return;
+    if (drawSpikesSprite(this.x, this.y, this.w, this.size + 12, h, this.dir)) return;
     const n = Math.max(2, Math.round(this.w / 18));
     const sw = this.w / n;
     ctx.fillStyle = theme.ink;
@@ -1108,20 +1108,34 @@ class StaticSpikes {
     this.x = x; this.y = y; this.w = w;
     this.size = opts.size ?? 26;
     this.dir = opts.dir ?? "up";
+    this.reset();
   }
-  reset() {}
-  update() {}
+  reset() { this.revealed = false; this.revealT = 0; }
+  update(dt, g) {
+    // Pit spikes stay FULLY invisible (no tips peeking at the bottom or
+    // screen edge) until the player actually falls into the pit airspace,
+    // then erupt. Kill box is unchanged, so falling in still kills.
+    if (this.revealed) { this.revealT = Math.min(1, this.revealT + dt * 9); return; }
+    const pl = g.player, cx = pl.x + pl.w / 2;
+    const overPit = cx > this.x - 10 && cx < this.x + this.w + 10;
+    const fellIn = this.dir === "up"
+      ? (pl.y + pl.h > this.y - this.size - 26 && pl.vy > 40)
+      : (pl.y < this.y + this.size + 26 && pl.vy < -40);
+    if (overPit && fellIn) { this.revealed = true; markReveal(g, "pit-spikes"); AudioFX.pop(); }
+  }
   solids() { return []; }
   kills() {
     if (this.dir === "up") return [R(this.x + 2, this.y - this.size + 2, this.w - 4, this.size)];
     return [R(this.x + 2, this.y - 2, this.w - 4, this.size)];
   }
   draw() {
+    if (!this.revealed) return; // hidden: nothing peeks before the fall
+    const rh = (this.size + 12) * Math.max(0.2, this.revealT);
     if (this.dir === "up") { // base slab under the spikes (pit floor)
       ctx.fillStyle = "#22384e"; ctx.fillRect(this.x - 4, this.y - 2, this.w + 8, 14);
       ctx.fillStyle = "rgba(170,225,255,.5)"; ctx.fillRect(this.x - 4, this.y - 2, this.w + 8, 3);
     }
-    if (drawSpikesSprite(this.x, this.y, this.w, this.size + 12, this.size + 12, this.dir)) return;
+    if (drawSpikesSprite(this.x, this.y, this.w, this.size + 12, rh, this.dir)) return;
     const n = Math.max(2, Math.round(this.w / 18)), sw = this.w / n;
     ctx.fillStyle = theme.ink;
     ctx.beginPath();
@@ -2170,26 +2184,40 @@ class IceCrack {
   }
 }
 
-class IceOverhang {
-  // ice ledge growing from the top of the screen/cave roof: icicles hang
-  // from these, never from empty air. Decoys included so it is not a marker.
-  constructor(x, w = 200) { this.x = x; this.w = w; }
-  update() {} solids() { return [R(this.x - this.w / 2, -40, this.w, 70)]; } kills() { return []; }
-  draw() {
-    const x = this.x - this.w / 2;
-    if (!drawTiledSprite(SPRITES["plat-ice"], x, -34, this.w, 64, 64))
-      drawStoneRect(x, -34, this.w, 64);
-    // Decoy icicles: SAME sprite and size as the real falling trap,
-    // indistinguishable visually; these never fall.
-    const img = SPRITES.icicle;
-    for (const dx of [-62, 0, 62]) {
-      if (spriteReady(img)) { const h = 72, w = h * img.naturalWidth / img.naturalHeight;
-        ctx.drawImage(img, this.x + dx - w / 2, 26, w, h); }
-    }
+function drawIceCeiling(cx, w, decoys = true) {
+  // One solid ice mass hanging from above the screen: its underside sits
+  // at y=54 and every icicle top is embedded 28px INTO it, so nothing
+  // looks detached or floating. Jagged underside sells the join.
+  const x = cx - w / 2;
+  if (!drawTiledSprite(SPRITES["plat-ice"], x, -46, w, 100, 100))
+    drawStoneRect(x, -46, w, 100);
+  ctx.fillStyle = "rgba(160,216,248,.95)";
+  ctx.beginPath();
+  ctx.moveTo(x, 40);
+  const teeth = Math.max(4, Math.round(w / 34));
+  for (let i = 0; i <= teeth; i++) {
+    const tx = x + (w * i) / teeth;
+    ctx.lineTo(tx - w / teeth / 2, 40 + ((i * 37) % 13) + 8);
+    ctx.lineTo(tx, 40);
+  }
+  ctx.lineTo(x + w, 30); ctx.lineTo(x, 30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(230,248,255,.9)";
+  ctx.fillRect(x, 36, w, 5);
+  if (!decoys) return;
+  // Decoy icicles: SAME sprite, size and embed depth as the real trap.
+  const img = SPRITES.icicle;
+  for (const dx of [-62, 0, 62]) {
+    if (spriteReady(img)) { const h = 72, iw = h * img.naturalWidth / img.naturalHeight;
+      ctx.drawImage(img, cx + dx - iw / 2, 26, iw, h); }
   }
 }
+class IceOverhang {
+  constructor(x, w = 200) { this.x = x; this.w = w; }
+  update() {} solids() { return [R(this.x - this.w / 2, -46, this.w, 100)]; } kills() { return []; }
+  draw() { drawIceCeiling(this.x, this.w, true); }
+}
 class Icicle {
-  constructor(x, y, floorY = 480, opts = {}) { this.x = x; this.y0 = y; this.floorY = floorY; this.range = opts.range ?? 95; this.bait = opts.bait ?? false; this.shakeTime = opts.shakeTime ?? 0.45; this.reset(); }
+  constructor(x, y, floorY = 480, opts = {}) { this.x = x; this.y0 = y; this.floorY = floorY; this.range = opts.range ?? 95; this.bait = opts.bait ?? false; this.shakeTime = opts.shakeTime ?? 0.45; this.arch = opts.arch ?? true; this.reset(); }
   reset() { this.state = "idle"; this.t = 0; this.y = this.y0; this.vy = 0; this.shakeNow = this.shakeTime; }
   update(dt, g) {
     const p = g.player;
@@ -2217,6 +2245,15 @@ class Icicle {
   kills() { return (this.state === "fall"||this.state==="landed") ? [R(this.x - 9, this.y + 8, 18, 56)] : []; }
   draw() {
     if (this.state === "gone") return; // idle: hangs visible, identical to decoys
+    // Own ceiling mass + side decoys when no IceOverhang was placed, so a
+    // bait icicle never hangs from empty air. Drawn first; the real icicle
+    // (center) is embedded into it exactly like the decoys.
+    if (this.arch && this.y0 <= 44) {
+      drawIceCeiling(this.x, 210, false);
+      const dimg = SPRITES.icicle;
+      if (spriteReady(dimg)) { const h = 72, iw = h * dimg.naturalWidth / dimg.naturalHeight;
+        for (const dx of [-62, 62]) ctx.drawImage(dimg, this.x + dx - iw / 2, 26, iw, h); }
+    }
     const ox = this.state === "shake" ? rand(-2.4, 2.4) : 0;
     const img = SPRITES.icicle;
     if (spriteReady(img)) { const h = 72, w = h * img.naturalWidth / img.naturalHeight; ctx.drawImage(img, this.x - w / 2 + ox, this.y, w, h); return; }
@@ -2563,7 +2600,7 @@ const pop = (x, y = 480) => new PopSpikes(x, y, 42, R(x - 140, y - 170, 16, 170)
 const bait = (x) => new Icicle(x, 26, 480, { bait: true, shakeTime: 0.28 });
 // open-air bait: overhang + decoy overhangs so the ledge is not a trap marker
 const baitArch = (x, floorY = 480) => [new IceOverhang(x - 330, 170), new IceOverhang(x, 210),
-  new IceOverhang(x + 340, 180), new Icicle(x, 30, floorY, { bait: true, shakeTime: 0.28 })];
+  new IceOverhang(x + 340, 180), new Icicle(x, 30, floorY, { bait: true, shakeTime: 0.28, arch: false })];
 const crackRun = (x0, x1) => { const a=[]; for(let x=x0;x<x1;x+=160) a.push(new IceCrack(R(x,480,Math.min(160,x1-x),54))); return a; };
 const LEVELS = [
  // W1 Frozen Lake — learn speed, hopping, bait, melt, size
@@ -2673,7 +2710,7 @@ const LEVELS = [
  {name:"GRAVITY GATES",build:()=>({w:1920,h:540,spawn:{x:50,y:440},door:new Door([{x:1836,y:416}]),
   solids:[floorSeg(0,1920),R(0,0,1920,40),wallL(),wallR(1920)],
   traps:[new GravityZone(R(320,0,170,540),-1),new StaticSpikes(560,540,380,{dir:"up",size:44}),
-    new SpeedGate(1040,40,0,200),new GravityZone(R(1180,0,170,540),1),new Icicle(1520,40,480,{bait:true,shakeTime:0.28}),pop(1740)]})},
+    new SpeedGate(1040,40,0,200),new GravityZone(R(1180,0,170,540),1),new Icicle(1520,26,480,{bait:true,shakeTime:0.28}),pop(1740)]})},
  {name:"PEAK FREEZE CLIMB",build:()=>({w:960,h:1440,spawn:{x:50,y:1340},door:new Door([{x:876,y:176}]),
   solids:[floorSeg(0,960,1380),R(800,240,160,16),{...R(916,256,44,220),kind:"ice"},wallL(),wallR()],
   traps:[new FreezeTimer(36),new Campfire(90,1380),new MeltPlatform(R(100,1310,300,16),{meltTime:999}),new MeltPlatform(R(340,1240,300,16),{meltTime:999}),
@@ -2691,7 +2728,7 @@ const LEVELS = [
  {name:"GIANT THAW TINY",build:()=>({w:2400,h:720,spawn:{x:50,y:440},door:new Door([{x:2316,y:596}]),
   solids:[floorSeg(0,1500),{...R(1740,480,660,54),kind:"ice"},floorSeg(1500,2400,660),R(1960,300,36,332),wallL(),wallR(2400)],
   traps:[new FreezeTimer(20),new Campfire(120,480),new SizeButton(300,480,1.6),new BrakePad(R(610,480,180,20)),new ThawGate(700,480,R(1040,0,34,480),1.5),
-    new IceOverhang(370,170),new IceOverhang(700,210),new IceOverhang(1030,170),new Icicle(775,30,480,{range:50,shakeTime:1.6}),new Campfire(1220,480),new IceCrack(R(1500,480,240,40)),
+    new IceOverhang(370,170),new IceOverhang(700,210),new IceOverhang(1030,170),new Icicle(775,26,480,{range:50,shakeTime:1.6,arch:false}),new Campfire(1220,480),new IceCrack(R(1500,480,240,40)),
     new SizeButton(1840,660,0.6),pop(2180,660)]})},
  {name:"MELT MIRROR",build:()=>({w:1920,h:540,spawn:{x:50,y:440},door:new Door([{x:1836,y:416}]),
   solids:[snowSeg(0,320),snowSeg(1160,1920),wallL(),wallR(1920)],
@@ -2709,7 +2746,7 @@ const LEVELS = [
   solids:[snowSeg(0,300),snowSeg(820,1300),R(1300,0,36,452),floorSeg(1300,2220),{...R(2440,480,440,54),kind:"ice"},floorSeg(2100,2880,660),wallL(),wallR(2880)],
   traps:[new FreezeTimer(16),new Darkness(260),...crackRun(300,820),new StaticSpikes(300,536,520,{dir:"up",size:40}),
     new Campfire(1000,480),new SizeButton(1180,480,0.6),new BrakePad(R(1530,480,180,20)),new ThawGate(1620,480,R(1960,0,34,480),1.4),
-    new IceOverhang(1290,170),new IceOverhang(1620,210),new IceOverhang(1950,170),new Icicle(1620,30,480,{range:70,shakeTime:1.35}),new SizeButton(2060,480,1.6),new IceCrack(R(2220,480,220,40)),
+    new IceOverhang(1290,170),new IceOverhang(1620,210),new IceOverhang(1950,170),new Icicle(1620,26,480,{range:70,shakeTime:1.35,arch:false}),new SizeButton(2060,480,1.6),new IceCrack(R(2220,480,220,40)),
     new BrakePad(R(2460,660,120,20)),...baitArch(2620,660),pop(2760,660)]})},
 ];
 const LEVEL_NAMES_AR = [
