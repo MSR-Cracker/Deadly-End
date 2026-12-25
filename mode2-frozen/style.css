@@ -1,0 +1,18 @@
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{margin:0;height:100%;background:#04101e;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+#wrap{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);margin:auto;top:50%;transform:translateY(-50%)}
+canvas{width:100%;height:100%;display:block;background:#0a2238}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(rgba(2,12,24,.25),rgba(2,12,24,.72));text-align:center;padding:16px}
+#menu h1{font-size:clamp(38px,8vw,76px);font-style:italic;margin:0;text-shadow:0 4px 24px #000}#menu h1 span{color:#e11}
+.sub{margin:0;font-weight:700;text-shadow:0 2px 8px #000}.hint{opacity:.85;font-size:13px;margin:0}
+#play{background:linear-gradient(#f22,#900);color:#fff;border:2px solid #fff6;border-radius:14px;font-size:26px;font-weight:900;padding:10px 64px;cursor:pointer;box-shadow:0 10px 30px #f004}
+#levels{display:grid;grid-template-columns:repeat(10,44px);gap:7px;direction:ltr}
+#levels button{height:40px;border-radius:10px;border:1px solid #9df8;background:#08263ecc;color:#dff4ff;font-weight:900;cursor:pointer}
+#levels button.done{background:#7a0d18dd}#levels button:hover{transform:scale(1.08)}
+#hud{position:absolute;top:10px;right:12px;left:12px;display:flex;gap:8px;align-items:center;direction:rtl;pointer-events:none}
+#hud span,#hud button{background:#04182acc;border:1px solid #9df6;border-radius:999px;padding:6px 14px;font-weight:800;color:#fff}
+#hud button{pointer-events:auto;cursor:pointer}#deaths{margin-inline-start:auto}
+.hidden{display:none!important}
+#touch{position:absolute;bottom:14px;left:14px;right:14px;display:none;justify-content:space-between;direction:ltr;pointer-events:none}
+#touch button{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid #fff7;background:#08263e99;color:#fff;font-size:26px}
+#tjump{margin-inline-start:auto}@media(pointer:coarse){#touch{display:flex}#levels{grid-template-columns:repeat(10,34px)}#levels button{height:32px}}
+#toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:#04182add;border:1px solid #9df8;padding:8px 20px;border-radius:999px;font-weight:800;white-space:nowrap}
