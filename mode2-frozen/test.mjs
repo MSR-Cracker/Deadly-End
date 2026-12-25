@@ -12,7 +12,7 @@ t('wide+tall levels',F.LEVELS.some(l=>l.w>=2400)&&F.LEVELS.some(l=>l.h>540));
 F.startLevel(0);F.keys.ArrowRight=true;for(let i=0;i<90;i++)F.step();const x1=F.player.x;F.keys.ArrowRight=false;for(let i=0;i<30;i++)F.step();
 t('player moves right',x1>200);t('slides on ice after release',F.player.x>x1+5);
 // trap kill
-F.startLevel(0);F.player.x=770;F.player.y=430;F.step();t('spikes kill',!!F.dead);
+F.startLevel(0);F.player.x=800;F.player.y=430;F.step();t('spikes kill',!!F.dead);
 // crack floor collapses
 F.startLevel(1);F.player.x=500;F.player.y=438;for(let i=0;i<80;i++)F.step();t('crack floor drops player / dies or falls',F.player.y>445||!!F.dead);
 // shrink button + gate
