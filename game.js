@@ -962,7 +962,7 @@ class FallBlock {
   // landed = stays forever as solid rubble/block (per-level design);
   // only crumbling platforms / collapsing floors fade away after breaking.
   solids() { return this.state === "fall" ? [] : [this.rect]; }
-  kills() { return this.state === "fall" ? [R(this.rect.x - 1, this.rect.y, this.rect.w + 2, this.rect.h + 4)] : []; }
+  kills() { return this.state === "fall" ? [R(this.rect.x - 1, this.rect.y, this.rect.w + 2, this.rect.h)] : []; }
   draw() {
     const r = this.rect;
     let ox = this.state === "shake" ? rand(-2, 2) : 0;
@@ -1034,7 +1034,7 @@ class Crusher {
   headRect() { return R(this.x, this.y, this.w, this.headH); }
   solids() { return [this.headRect()]; }
   kills() {
-    if (this.state === "slam" || this.state === "hold") return [R(this.x - 1, this.y + this.headH - 24, this.w + 2, 28)];
+    if (this.state === "slam" || this.state === "hold") return [R(this.x - 1, this.y + this.headH - 24, this.w + 2, 24)];
     return [];
   }
   draw() {
@@ -1500,7 +1500,7 @@ class Saw {
     this.y = lerp(a2.y, b2.y, this.f);
   }
   solids() { return []; }
-  kills() { return [R(this.x - this.r * 0.9, this.y - this.r * 0.9, this.r * 1.8, this.r * 1.8)]; }
+  kills() { const k = this.r * 1.1 / Math.SQRT2; return [R(this.x - k, this.y - k, k * 2, k * 2)]; }
   draw() {
     const rail = SPRITES["trap-saw-rail"];
     if (this.path.length > 1) { // rail the saw rides on, anchored at both ends
@@ -2390,7 +2390,7 @@ class Avalanche {
     }
   }
   solids() { return []; }
-  kills() { return this.active ? [R(this.x + 40, this.floorY - 330, 270, 330)] : []; }
+  kills() { if (!this.active) return []; const grow = clamp(0.72 + this.t * 0.10, 0.72, 1.18); const h = 284 * grow - 14; return [R(this.x + 40, this.floorY - h, 270, h)]; }
   draw() {
     if (!this.active) return;
     const img = SPRITES.snowball;
@@ -2496,7 +2496,7 @@ class CoinTrap {
     if (this.sprung) this.t += dt * this.rate;
   }
   solids() { return []; }
-  kills() { return this.sprung && this.t < 0.8 ? [R(this.x - 30, this.y + 40 - 80*clamp(this.t/0.12,0,1), 60, 80*clamp(this.t/0.12,0,1))] : []; }
+  kills() { if (!(this.sprung && this.t < 0.8)) return []; const h = Math.min(80*clamp(this.t/0.12,0,1), 60.6); return [R(this.x - 30, this.y + 40 - h, 60, h)]; }
   draw() {
     if (this.sprung && this.t > 0.8) return;
     const img = SPRITES.coin, bob = Math.sin(performance.now() / 300) * 4;
@@ -2528,7 +2528,7 @@ class SpeedGate { // invisible speed window: shards erupt at the last moment
     if(this.sprung){const sp0=Math.abs(p.vx);
       // Shards stay lethal while visible. They only retract if you fix
       // your speed BEFORE touching them; overlap always kills (kills()).
-      const touching=aabb(p,R(this.x-30,this.y-150,60,150));
+      const touching=aabb(p,R(this.x-30,this.y-118,60,118));
       if(!touching&&sp0>=this.min&&sp0<=this.max){this.revealT-=dt*5;if(this.revealT<=0){this.revealT=0;this.sprung=false;}}
       else this.revealT=Math.min(1,this.revealT+dt*7);}
     if(!this.passed&&!this.sprung){
@@ -2541,10 +2541,10 @@ class SpeedGate { // invisible speed window: shards erupt at the last moment
     }
     if(!this.passed&&cx>this.x+16)this.passed=true;}
   solids(){return[];}
-  kills(){if(!this.sprung)return[];const h=150*Math.max(0.25,this.revealT);
+  kills(){if(!this.sprung)return[];const h=Math.min(150*Math.max(0.25,this.revealT),118);
     return[R(this.x-30,this.y-h,60,h)];}
   check(g){const p=g.player,cx=p.x+p.w/2;
-    if(!this.passed&&Math.abs(cx-this.x)<10&&p.y+p.h>this.y-190){
+    if(!this.passed&&Math.abs(cx-this.x)<10&&p.y+p.h>this.y-118){
       const sp=Math.abs(p.vx); if(sp<this.min||sp>this.max){if(!this.sprung)markReveal(g,"speed-gate");this.sprung=true;return true;}} return false;}
   draw(){if(!this.sprung)return; // ice shards erupt only on trigger
     drawSpikesSprite(this.x-34,this.y,68,150,150*Math.max(0.25,this.revealT),"up");}
@@ -2627,7 +2627,7 @@ class MirrorIce { // reflection shows fake spikes; real ones pop behind you
       this.sprung=true;this.rate=info.rate;this.killW=clamp(p.x-this.x-12,0,this.w*0.5);markReveal(g,"mirror");AudioFX.laugh();}
     if(this.sprung)this.t+=dt*this.rate;}
   solids(){return[];}
-  kills(){if(!(this.sprung&&this.killW>8))return[];const h=44*clamp(this.t/0.1,0,1);return h>1?[R(this.x,this.y-h,this.killW,h)]:[];}
+  kills(){if(!(this.sprung&&this.killW>8))return[];const h=Math.min(44*clamp(this.t/0.1,0,1),31.08);return h>1?[R(this.x,this.y-h,this.killW,h)]:[];}
   draw(){ctx.save(); // fake reflection lies flat ON the ice surface only
     ctx.beginPath();ctx.rect(this.x+this.w*0.55,this.y+2,this.w*0.45,16);ctx.clip();
     ctx.globalAlpha=0.22;
@@ -2683,7 +2683,7 @@ class SpeedSpikes { // pop only if you cross fast (punish rushing) or slow (puni
         this.sprung=true;this.rate=info.rate;markReveal(g,"speed-spikes");AudioFX.rumble();}}
     if(this.sprung)this.t+=dt*this.rate;}
   solids(){return[];}
-  kills(){if(!this.sprung)return[];const h=46*clamp(this.t/0.08,0,1);if(h<=1)return[];
+  kills(){if(!this.sprung)return[];const h=Math.min(46*clamp(this.t/0.08,0,1),32.72);if(h<=1)return[];
     return this.y<=60?[R(this.x,this.y,this.w,h)]:[R(this.x,this.y-h,this.w,h)];}
   draw(){if(!this.sprung)return; // hidden until sprung; ceiling set hangs DOWN from the roof
     if(this.y<=60)drawSpikesSprite(this.x,this.y,this.w,46,46*clamp(this.t/0.08,0,1),"down");
